@@ -1,7 +1,13 @@
 # Invitación de boda digital (demo)
 
-Invitación web pensada para celular: se abre tocando un sello de lacre, suena música de fondo y, al deslizar, la tarjeta sale de un sobre con forro de acuarela. Incluye ceremonia y recepción con botones de ubicación, cuenta regresiva, padrinos, vestimenta, mesa de regalos y confirmación de asistencia por WhatsApp.
+Invitación web pensada para celular: se abre tocando un sello de lacre, puede llevar música de fondo y, al deslizar, la tarjeta sale de un sobre con forro de acuarela. Incluye ceremonia y recepción con botones de ubicación, cuenta regresiva, padrinos, vestimenta, mesa de regalos y confirmación de asistencia por WhatsApp.
 
 Los nombres, fechas y lugares son de demostración. Se editan en el bloque `DATOS` al final de `index.html`.
 
 Hecha con HTML, CSS y JavaScript, sin dependencias.
+
+## Preparar una boda real
+
+1. En `index.html`, llena el bloque `DATOS` y pon `demo: false` y el `telefono` de WhatsApp.
+2. Al inicio de `index.html`, cambia el título y las etiquetas `og:` (vista previa de WhatsApp) y reemplaza `img/vista-previa.jpg` (1200 × 630).
+3. Si el cliente entrega canción, guárdala en la carpeta y escribe su nombre en `musica`. Sin canción, el botón no aparece.

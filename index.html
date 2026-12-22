@@ -3,16 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invitación de boda</title>
-<meta name="claude:search" content="Invitación digital de boda con música. Al deslizar, la tarjeta troquelada sale de un sobre color vino con forro floral verde grabado y sello de lacre dorado; muestra nombres, padres, fecha, ceremonia y recepción con botones de ubicación, cuenta regresiva, padrinos, vestimenta, mesa de regalos y confirmación por WhatsApp. Estilo papelería fina sobre papel texturizado color piedra.">
+<!-- VISTA PREVIA EN WHATSAPP: WhatsApp no ejecuta JavaScript, así que estos datos se editan aquí a mano.
+     Las direcciones deben ser completas (https://...) y apuntar a donde se publique la invitación. -->
+<title>Renata &amp; Emilio · Nuestra boda</title>
+<meta name="description" content="16 de octubre de 2027. Toca para abrir tu invitación.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Renata &amp; Emilio · Nuestra boda">
+<meta property="og:description" content="16 de octubre de 2027. Toca para abrir tu invitación.">
+<meta property="og:url" content="https://alexismeraz-dev.github.io/invitacion-boda/">
+<meta property="og:image" content="https://alexismeraz-dev.github.io/invitacion-boda/img/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Great+Vibes&display=swap">
 <style>
 :root{color-scheme:light;--vino:#6b4a33;--vino2:#4a3222;--verde:#27321f;--ink:#3a2a26;--soft:#6f5d55;--rim:#fbfaf6;--gold:#b8924a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
-.stage{position:relative;width:min(100%,480px);margin:0 auto;container-type:inline-size;background:#b4a998 url(img/piedra.jpg) center top/100% auto repeat-y;box-shadow:0 0 60px rgba(40,25,15,.35)}
+body{background:#9c9180 url(img/piedra.webp) center/cover fixed;color:var(--ink);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+.stage{position:relative;width:min(100%,480px);margin:0 auto;container-type:inline-size;background:#b4a998 url(img/piedra.webp) center top/100% auto repeat-y;box-shadow:0 0 60px rgba(40,25,15,.35)}
 .sc{font-family:"Cormorant SC",Georgia,serif;font-weight:600;letter-spacing:.04em}
 .serif{font-family:Gloock,Georgia,serif;font-weight:400}
 .ph{opacity:.72}
@@ -30,14 +41,14 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
 </defs></svg>
 
 <style>
-#cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1e140c url(img/terciopelo.jpg) center/cover;transition:opacity 1.4s ease,visibility 1.4s;text-align:center}
+#cover{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1e140c url(img/terciopelo.webp) center/cover;transition:opacity 1.4s ease,visibility 1.4s;text-align:center}
 #cover.gone{opacity:0;visibility:hidden}
 #cover::before{content:"";position:absolute;inset:16px;border:1px solid rgba(214,182,110,.45);pointer-events:none}
 #cover::after{content:"";position:absolute;inset:22px;border:1px solid rgba(214,182,110,.25);pointer-events:none}
 .cv{position:relative;z-index:1;padding:20px;max-width:440px}
 .cv .k{font:600 15px "Cormorant SC",serif;letter-spacing:.32em;color:#d8bd7e}
-.cv .n{font:400 clamp(46px,14vw,72px)/1.05 "Great Vibes",cursive;margin:18px 0 26px}
-.sealbtn{width:132px;height:132px;border:0;padding:0;border-radius:50%;background:url(img/sello.png) center/contain no-repeat;cursor:pointer;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:breathe 2.6s ease-in-out infinite;transition:transform .6s}
+.cv .n{font:400 clamp(46px,14vw,72px)/1.05 "Great Vibes",cursive;padding:.25em .2em;margin:calc(18px - .25em) -.2em calc(26px - .25em)}
+.sealbtn{width:132px;height:132px;border:0;padding:0;border-radius:50%;background:url(img/sello.webp) center/contain no-repeat;cursor:pointer;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:breathe 2.6s ease-in-out infinite;transition:transform .6s}
 .sealbtn:hover{transform:scale(1.05)}
 .sealbtn:focus-visible{outline:2px solid #d8bd7e;outline-offset:6px}
 @keyframes breathe{50%{transform:scale(1.045)}}
@@ -69,16 +80,17 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
 
 <style>
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#8d8a86}
-.photo{position:absolute;inset:0;background:url(img/foto-ejemplo.jpg) center 40%/cover;filter:grayscale(1) contrast(1.05);transform:scale(1.08);animation:kb 18s ease-out forwards}
+.photo{position:absolute;inset:0;background:url(img/foto-ejemplo.webp) center 40%/cover;filter:grayscale(1) contrast(1.05);transform:scale(1.08);animation:kb 18s ease-out forwards}
 @keyframes kb{to{transform:scale(1)}}
 .photo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,.28),transparent 55%),radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(0,0,0,.5))}
 .photo-note{position:absolute;left:0;right:0;top:9%;text-align:center;color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.05em}
-.mono{position:absolute;left:0;right:0;top:27%;transform:translateY(-50%);text-align:center;font-family:"Great Vibes",cursive;font-size:44cqw;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
-.mono span{display:inline-block;padding:0 .05em}
-.mono span:last-child{margin-left:-.22em;transform:translateY(.16em)}
-.hero-names{position:absolute;left:0;right:0;top:44%;text-align:center;color:#f4ead6}
+.mono{white-space:nowrap;position:absolute;left:0;right:0;top:27%;transform:translateY(-50%);text-align:center;font-family:"Great Vibes",cursive;font-size:36cqw;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+.mono span{display:inline-block;padding:.25em .3em;margin:0 -.25em}
+.mono span:last-child{margin-left:-.72em;transform:translateY(.16em)}
+.hero-names{isolation:isolate;position:absolute;left:0;right:0;top:44%;text-align:center;color:#f4ead6;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.6)}
+.hero-names::before{content:"";position:absolute;z-index:-1;inset:-34px 0;background:radial-gradient(closest-side,rgba(15,8,6,.62),rgba(15,8,6,.4) 60%,transparent)}
 .hero-names .serif{font-size:clamp(22px,7cqw,32px);letter-spacing:.14em;text-transform:uppercase}
-.hero-names .sc{font-size:15px;letter-spacing:.3em;color:#dcc690;margin-top:6px}
+.hero-names .sc{font-size:15px;letter-spacing:.3em;color:#f0dca8;margin-top:6px}
 .hero-foot{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 30px;text-align:center;background:linear-gradient(transparent,rgba(15,8,6,.6))}
 .swipe{color:#e8d6b0;font:600 14px "Cormorant SC",serif;letter-spacing:.25em}
 .swipe svg{width:18px;height:18px;vertical-align:-4px;animation:bob 1.8s ease-in-out infinite}
@@ -86,7 +98,7 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
 </style>
 <section class="hero" id="hero">
   <div class="photo" id="photo"></div>
-  <div class="mono foil" id="mono"><span id="m1">N</span><span id="m2">N</span></div>
+  <div class="mono" id="mono"><span class="foil" id="m1">N</span><span class="foil" id="m2">N</span></div>
   <div class="hero-names"><div class="serif"><span data-k="novia" class="ph">Novia</span> &amp; <span data-k="novio" class="ph">Novio</span></div><div class="sc" data-k="fecha"><span class="ph">DD . MES . AAAA</span></div></div>
   <div class="hero-foot">
     <div class="swipe">Desliza<br><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></div>
@@ -105,33 +117,33 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
 .card{width:86cqw;aspect-ratio:340/670;transform-origin:50% 0;container-type:inline-size;z-index:2}
 .card>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 14px rgba(40,20,10,.35)) drop-shadow(0 2px 3px rgba(40,20,10,.3))}
 .seal{position:absolute;left:50%;top:-2.5cqw;width:19cqw;transform:translateX(-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
-.inner{position:absolute;inset:0;padding:26cqw 10cqw 8cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:var(--ink)}
-.inner .t1{font-size:3.3cqw;line-height:1.25;letter-spacing:.06em}
-.parents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3cqw;width:100%;font-size:3.1cqw;line-height:1.3;color:var(--ink)}
+.inner{position:absolute;inset:0;padding:25cqw 8.5cqw 8cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:var(--ink)}
+.inner .t1{font-size:3.8cqw;line-height:1.15;letter-spacing:0;white-space:nowrap}
+.parents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2cqw;width:100%;font-size:3.9cqw;line-height:1.2;letter-spacing:0;color:var(--ink)}
 .names{color:var(--vino);font-size:11cqw;line-height:.98;margin:0;text-transform:uppercase;letter-spacing:.01em}
 .names i{display:block;font:400 1em/1 "Great Vibes",cursive;text-transform:none;margin:-.02em 0 -.1em}
-.inv{font-size:3.2cqw;line-height:1.25;max-width:84%}
+.inv{font-size:3.9cqw;line-height:1.15;max-width:94%;letter-spacing:.02em}
 .date{font-size:6cqw;color:var(--ink);letter-spacing:.06em}
-.ev{display:flex;flex-direction:column;align-items:center;gap:.4cqw;font-size:3.1cqw;line-height:1.2}
-.ev .lbl{font-size:3.6cqw;color:var(--vino);letter-spacing:.1em}
+.ev{display:flex;flex-direction:column;align-items:center;gap:.2cqw;font-size:4.1cqw;line-height:1.15;letter-spacing:.02em}
+.ev .lbl{font-size:4.3cqw;color:var(--vino);letter-spacing:.1em}
 .ev .vn{display:block;margin:.6cqw 0}
 .ev .pl{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:6cqw;padding:.6cqw 6cqw;margin-top:.8cqw;border:1px solid var(--ink);border-radius:999px;color:var(--ink);background:transparent;text-decoration:none;font:600 2.9cqw "Cormorant SC",serif;letter-spacing:.08em;cursor:pointer;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:6cqw;padding:.6cqw 6cqw;margin-top:.8cqw;border:1px solid var(--ink);border-radius:999px;color:var(--ink);background:transparent;text-decoration:none;font:600 3.9cqw "Cormorant SC",serif;letter-spacing:.08em;cursor:pointer;position:relative}
 .btn::before{content:"";position:absolute;inset:-10px -4px}
 .btn:hover{background:var(--vino);color:#f6ead4;border-color:var(--vino)}
 .btn.off{opacity:.45;pointer-events:none}
-.city{font-size:2.6cqw;color:var(--soft)}
-.tag{width:34cqw;aspect-ratio:520/652;background:url(img/etiqueta.png) center/contain no-repeat;z-index:3;display:grid;place-items:center;filter:drop-shadow(0 12px 14px rgba(40,22,12,.35)) drop-shadow(0 2px 3px rgba(40,22,12,.25))}
-.tag span{font-family:"Great Vibes",cursive;font-size:12cqw;line-height:1;background:linear-gradient(105deg,#7a5418 0%,#c9a24e 18%,#f7e6ac 32%,#b88a35 48%,#e9cf86 62%,#8c6420 80%,#d9b867 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(90,60,20,.35))}
+.city{font-size:3.9cqw;letter-spacing:.02em;color:var(--soft)}
+.tag{width:34cqw;aspect-ratio:520/652;background:url(img/etiqueta.webp) center/contain no-repeat;z-index:3;display:grid;place-items:center;filter:drop-shadow(0 12px 14px rgba(40,22,12,.35)) drop-shadow(0 2px 3px rgba(40,22,12,.25))}
+.tag span{padding:.25em .2em;font-family:"Great Vibes",cursive;font-size:12cqw;line-height:1;background:linear-gradient(105deg,#7a5418 0%,#c9a24e 18%,#f7e6ac 32%,#b88a35 48%,#e9cf86 62%,#8c6420 80%,#d9b867 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(90,60,20,.35))}
 </style>
 <section class="scene" id="scene">
   <div class="sticky" id="sticky">
-    <img class="flor" id="flor" src="img/flores.png" alt="">
-    <img class="env-back" id="envBack" src="img/sobre-atras.png" alt="">
+    <img class="flor" id="flor" src="img/flores.webp" alt="">
+    <img class="env-back" id="envBack" src="img/sobre-atras.webp" alt="">
     <div class="card" id="card">
       <svg viewBox="0 0 340 670" aria-hidden="true">
         <defs>
-          <pattern id="pp" patternUnits="userSpaceOnUse" width="340" height="670"><image href="img/papel.jpg" width="340" height="670" preserveAspectRatio="xMidYMid slice"/></pattern>
+          <pattern id="pp" patternUnits="userSpaceOnUse" width="340" height="670"><image href="img/papel.webp" width="340" height="670" preserveAspectRatio="xMidYMid slice"/></pattern>
           <path id="cs" d="M0 78 A18 18 0 0 0 18 60 H92 C110 60 112 20 134 20 H206 C228 20 230 60 248 60 H322 A18 18 0 0 0 340 78 V652 A18 18 0 0 0 322 670 H18 A18 18 0 0 0 0 652 Z"/>
           <clipPath id="cc"><use href="#cs"/></clipPath>
         </defs>
@@ -146,7 +158,7 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
           <use href="#cs" stroke="#d9d0c2" stroke-width="22" opacity=".25" transform="translate(1.5 2)"/>
         </g>
       </svg>
-      <img class="seal" src="img/sello.png" alt="">
+      <img class="seal" src="img/sello.webp" alt="">
       <div class="inner">
         <div class="t1 sc">Con la alegría y bendición de nuestros padres</div>
         <div class="parents sc">
@@ -158,14 +170,14 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
         <div class="date serif"><span data-k="fecha" class="ph">DD . MES . AAAA</span></div>
         <div class="ev sc">
           <div class="lbl">Ceremonia</div>
-          <img class="vn" src="img/iglesia.png" alt="Dibujo de la parroquia" style="height:23cqw">
+          <img class="vn" src="img/iglesia.webp" alt="Dibujo de la parroquia" style="height:18cqw">
           <div class="pl" data-k="lugarCeremonia"><span class="ph">Nombre de la parroquia</span></div>
           <div data-k="horaCeremonia"><span class="ph">Hora</span></div>
           <a class="btn" id="mapC" href="#">Ver ubicación</a>
         </div>
         <div class="ev sc">
           <div class="lbl">Recepción</div>
-          <img class="vn" src="img/salon.png" alt="Dibujo del lugar de la recepción" style="width:34cqw">
+          <img class="vn" src="img/salon.webp" alt="Dibujo del lugar de la recepción" style="width:25cqw">
           <div class="pl" data-k="lugarRecepcion"><span class="ph">Nombre del salón o jardín</span></div>
           <div data-k="horaRecepcion"><span class="ph">Hora</span></div>
           <a class="btn" id="mapR" href="#">Ver ubicación</a>
@@ -173,14 +185,14 @@ body{background:#9c9180 url(img/piedra.jpg) center/cover fixed;color:var(--ink);
         <div class="city sc" data-k="ciudad"><span class="ph">Ciudad, Estado</span></div>
       </div>
     </div>
-    <img class="pocket" id="pocket" src="img/sobre-frente.png" alt="">
+    <img class="pocket" id="pocket" src="img/sobre-frente.webp" alt="">
     <div class="tag" id="tag"><span id="tagMono">NN</span></div>
   </div>
 </section>
 
 <style>
 .det{padding:20px 5cqw 60px;display:grid;gap:26px}
-.panel{position:relative;padding:48px 32px 42px;text-align:center;background:url(img/papel.jpg) center/cover;border-radius:4px;box-shadow:inset 0 0 0 9px var(--rim),inset 0 0 0 10.5px #c9a24e,inset 0 0 0 14px var(--vino),inset 0 0 0 17px #f1ebe0,inset 0 0 0 18px var(--vino),0 18px 30px rgba(40,22,12,.32),0 2px 4px rgba(40,22,12,.25)}
+.panel{position:relative;padding:48px 32px 42px;text-align:center;background:url(img/papel.webp) center/cover;border-radius:4px;box-shadow:inset 0 0 0 9px var(--rim),inset 0 0 0 10.5px #c9a24e,inset 0 0 0 14px var(--vino),inset 0 0 0 17px #f1ebe0,inset 0 0 0 18px var(--vino),0 18px 30px rgba(40,22,12,.32),0 2px 4px rgba(40,22,12,.25)}
 .panel::before,.panel::after{content:"";position:absolute;width:34px;height:34px;top:24px;left:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23b98a37' stroke-width='1.2'%3E%3Cpath d='M2 32V12C2 6 6 2 12 2h20'/%3E%3Cpath d='M8 32V16c0-5 3-8 8-8h16'/%3E%3Ccircle cx='14' cy='14' r='2.2' fill='%23b98a37'/%3E%3C/svg%3E") no-repeat}
 .panel::after{left:auto;right:24px;transform:scaleX(-1)}
 .panel h2{font:400 clamp(28px,8cqw,36px)/1.05 Gloock,Georgia,serif;color:var(--vino);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
@@ -209,9 +221,9 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
 </style>
 <section class="det" id="det">
   <div class="panel rv">
-    <h2>Faltan</h2>
+    <h2 id="cdT">Faltan</h2>
     <svg class="orn" viewBox="0 0 140 16" fill="none" stroke="url(#gd)" stroke-width="1.1"><path d="M2 8h44c6 0 9-5 14-5M138 8H94c-6 0-9-5-14-5"/><path d="M46 8c6 0 9 5 14 5M94 8c-6 0-9 5-14 5"/><path d="M70 2l5 6-5 6-5-6z" fill="url(#gd)"/><circle cx="58" cy="8" r="1.4" fill="url(#gd)"/><circle cx="82" cy="8" r="1.4" fill="url(#gd)"/></svg>
-    <div class="count"><div><b id="cd">--</b><span>días</span></div><div><b id="ch">--</b><span>horas</span></div><div><b id="cm">--</b><span>min</span></div><div><b id="cs2">--</b><span>seg</span></div></div>
+    <div class="count" id="count"><div><b id="cd">--</b><span>días</span></div><div><b id="ch">--</b><span>horas</span></div><div><b id="cm">--</b><span>min</span></div><div><b id="cs2">--</b><span>seg</span></div></div>
   </div>
   <div class="panel rv">
     <h2>Padrinos</h2>
@@ -249,19 +261,19 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
     </form>
   </div>
   <div class="end rv">
-    <img class="flor2" src="img/flores.png" alt="">
+    <img class="flor2" src="img/flores.webp" alt="">
     <div class="tag"><span id="tagMono2">NN</span></div>
     <p class="foil">¡Te esperamos!</p>
   </div>
 </section>
 
 <style>
-#shade{position:fixed;top:0;height:100svh;width:min(100vw,480px);z-index:20;pointer-events:none;background:url(img/sombra.jpg) center/cover;mix-blend-mode:multiply;opacity:0;transition:opacity 1.2s ease;transform-origin:30% 0;animation:sway 9s ease-in-out infinite alternate}
+#shade{position:fixed;top:0;height:100svh;width:min(100vw,480px);z-index:20;pointer-events:none;background:url(img/sombra.webp) center/cover;mix-blend-mode:multiply;opacity:0;transition:opacity 1.2s ease;transform-origin:30% 0;animation:sway 9s ease-in-out infinite alternate}
 #shade.on{opacity:.85}
 @keyframes sway{0%{transform:translate(0,0) rotate(0) scale(1.06)}100%{transform:translate(-10px,6px) rotate(1.2deg) scale(1.08)}}
 </style>
 <div id="shade" aria-hidden="true"></div>
-<audio id="song" src="musica.mp3" loop preload="auto"></audio>
+<audio id="song" loop preload="none"></audio>
 </div>
 
 <script>
@@ -269,19 +281,23 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
 // ================== EDITA AQUÍ LOS DATOS DE LA BODA ==================
 // Lo que se deja en "" se ve como espacio pendiente.
 const DATOS = {
-  novia: "", novio: "",
-  padreNovia: "", madreNovia: "", padreNovio: "", madreNovio: "",
-  fecha: "",                 // como se verá, ej. "14 . FEBRERO . 2027"
-  fechaISO: "",              // para la cuenta regresiva, ej. "2027-02-14T19:00"
-  lugarCeremonia: "", horaCeremonia: "", mapaCeremonia: "",   // mapa = enlace de Google Maps
-  lugarRecepcion: "", horaRecepcion: "", mapaRecepcion: "",
-  ciudad: "",
-  padVelacion: "", padAnillos: "", padArras: "", padLazo: "",
-  vestimenta: "", vestimentaNota: "",
-  regalos: "", regalosNota: "", regalosLink: "",
-  fechaLimite: "",
+  demo: true,                // true = la confirmación solo muestra el mensaje, no abre WhatsApp. En una boda real: false
+  novia: "Renata", novio: "Emilio",
+  padreNovia: "Arturo Villaseñor", madreNovia: "Lucía Montes", padreNovio: "Javier Arriaga", madreNovio: "Elena Castellanos",
+  fecha: "16 . OCTUBRE . 2027",            // como se verá
+  fechaISO: "2027-10-16T17:00:00-06:00",   // cuenta regresiva; -06:00 es la zona horaria del lugar (centro de México)
+  lugarCeremonia: "Parroquia de Santa Elena", horaCeremonia: "5:00 p. m.",
+  mapaCeremonia: "https://www.google.com/maps/search/?api=1&query=San+Miguel+de+Allende%2C+Guanajuato",   // enlace de Google Maps
+  lugarRecepcion: "Jardín Los Encinos", horaRecepcion: "7:00 p. m.",
+  mapaRecepcion: "https://www.google.com/maps/search/?api=1&query=San+Miguel+de+Allende%2C+Guanajuato",
+  ciudad: "San Miguel de Allende, Guanajuato",
+  padVelacion: "Teresa y Manuel Ortega", padAnillos: "Paula y Diego Rivas", padArras: "Carmen y Luis Herrera", padLazo: "Andrea y Tomás Salgado",
+  vestimenta: "Formal", vestimentaNota: "Reservamos el color blanco para la novia",
+  regalos: "Lluvia de sobres", regalosNota: "Tu presencia es nuestro mejor regalo", regalosLink: "",
+  fechaLimite: "16 de septiembre",
   telefono: "",              // WhatsApp con lada, ej. "526681234567"
-  foto: ""                   // archivo de la foto, ej. "img/foto.jpg"
+  foto: "",                  // archivo de la foto, ej. "img/foto.jpg"
+  musica: ""                 // canción que entregue el cliente, ej. "musica.mp3". Vacío = sin música ni botón
 };
 // =====================================================================
 
@@ -305,8 +321,11 @@ const tel = DATOS.telefono.replace(/\D/g, '');
 $('rsvp').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('rn').value.trim();
+  const va = $('ra').selectedIndex === 0, boda = `la boda de ${DATOS.novia} y ${DATOS.novio}`;
+  const msg = va ? `¡Hola! Soy ${n}. Confirmo mi asistencia a ${boda}. Personas: ${$('rp').value}.`
+                 : `¡Hola! Soy ${n}. Lo siento, no podré asistir a ${boda}.`;
+  if (DATOS.demo) { $('rsvpMsg').textContent = `Demostración: a los novios les llegaría este WhatsApp: “${msg}”`; return; }
   if (!tel) { $('rsvpMsg').textContent = 'El número para confirmar aún no está configurado.'; return; }
-  const msg = `¡Hola! Soy ${n}. ${$('ra').value} a la boda de ${DATOS.novia} y ${DATOS.novio}. Personas: ${$('rp').value}.`;
   const a = document.createElement('a'); a.href = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   $('rsvpMsg').textContent = 'Se abrió WhatsApp con tu confirmación. Solo presiona enviar.';
 });
@@ -316,7 +335,8 @@ const target = DATOS.fechaISO ? new Date(DATOS.fechaISO) : null;
 const two = n => String(n).padStart(2, '0');
 const tick = () => {
   if (!target || isNaN(target)) return;
-  const s = Math.max(0, Math.floor((target - new Date()) / 1000));
+  if (target <= new Date()) { $('cdT').textContent = '¡Llegó el gran día!'; $('count').style.display = 'none'; return; }
+  const s = Math.floor((target - new Date()) / 1000);
   $('cd').textContent = Math.floor(s / 86400); $('ch').textContent = two(Math.floor(s % 86400 / 3600));
   $('cm').textContent = two(Math.floor(s % 3600 / 60)); $('cs2').textContent = two(s % 60);
 };
@@ -339,7 +359,7 @@ const layout = () => {
   const A = ease(cl(p / .3)), B = ease(cl((p - .3) / .25)), C = ease(cl((p - .55) / .4));
   const tagW = W * .34, tagH = tagW * 652 / 520;
   const top1 = Math.max(H * .05, (H - chh) / 2);
-  const top2 = Math.min(top1, H - chh - tagH * .72 - H * .02);
+  const top2 = Math.min(top1, H - chh - tagH * .85 - H * .02);
   let s = lerp(s0, 1, B);
   let top = lerp(envTop - chh * s0 * .02, envTop - chh * s0 * .62, A);
   top = lerp(top, top1, B);
@@ -358,7 +378,7 @@ const layout = () => {
   card.style.clipPath = hide > 0 ? `inset(-40px -40px ${hide}px -40px)` : 'none';
   const T = ease(cl((p - .6) / .3));
   tag.style.width = tagW + 'px'; tag.style.height = tagH + 'px';
-  tag.style.transform = `translate(${W * .6 + (1 - T) * W * .7}px,${top + chh * s - tagH * .26}px) rotate(${-8 + T * 4}deg)`;
+  tag.style.transform = `translate(${W * .6 + (1 - T) * W * .7}px,${top + chh * s - tagH * .13}px) rotate(${-8 + T * 4}deg)`;
   const dr = $('det').getBoundingClientRect().top;
   $('shade').classList.toggle('on', r.top < H * .6);
   $('pg').textContent = (dr < H * .5 ? 3 : r.top < H * .5 ? 2 : 1) + ' de 3';
@@ -370,7 +390,8 @@ layout();
 
 // Música
 const song = $('song'), mb = $('music');
-let ok = true;
+let ok = !!DATOS.musica;
+if (ok) { song.preload = 'auto'; song.src = DATOS.musica; }
 song.addEventListener('error', () => { ok = false; mb.classList.remove('on'); });
 const st = () => mb.classList.toggle('playing', !song.paused);
 song.addEventListener('play', st); song.addEventListener('pause', st);
@@ -380,6 +401,5 @@ $('sealBtn').addEventListener('click', () => { start(); $('cover').classList.add
 document.body.style.overflow = 'hidden';
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
