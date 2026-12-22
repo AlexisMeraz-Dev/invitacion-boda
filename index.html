@@ -17,7 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Great+Vibes&display=swap">
+<!-- Las letras se cargan sin frenar la página: si Google tarda, la invitación se ve con letras del celular mientras tanto -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Great+Vibes&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+SC:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Great+Vibes&display=swap"></noscript>
 <style>
 :root{color-scheme:light;--vino:#6b4a33;--vino2:#4a3222;--verde:#27321f;--ink:#3a2a26;--soft:#6f5d55;--rim:#fbfaf6;--gold:#b8924a}
 *{box-sizing:border-box;min-width:0}
@@ -500,13 +502,14 @@ const pagina = () => {
 };
 const todo = () => { medir(); layout(); pagina(); };
 addEventListener('scroll', pagina, { passive: true }); addEventListener('resize', todo);
-todo(); document.fonts?.ready.then(todo);
+todo();
+if (document.fonts) { document.fonts.ready.then(todo); document.fonts.addEventListener('loadingdone', todo); }
 new IntersectionObserver((es, o) => {
   if (!es[0].isIntersecting) return;
   o.disconnect();
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { p = 1; layout(); return; }
   let t0;
-  const paso = t => { t0 ??= t; p = cl((t - t0) / 2800); layout(); if (p < 1) requestAnimationFrame(paso); };
+  const paso = t => { if (t0 === undefined) t0 = t; p = cl((t - t0) / 2800); layout(); if (p < 1) requestAnimationFrame(paso); };
   requestAnimationFrame(paso);
 }, { threshold: .4 }).observe(scene);
 
