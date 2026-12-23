@@ -237,10 +237,20 @@ body{background:#9c9180 url(img/piedra.webp) center/cover fixed;color:var(--ink)
 .btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 26px;margin-top:16px;border-radius:999px;border:0;background:var(--vino);color:#f6ead4;font:600 16px "Cormorant SC",serif;letter-spacing:.06em;text-decoration:none;cursor:pointer}
 .btn2:hover{background:var(--vino2)}
 .btn2.off{opacity:.45;pointer-events:none}
-.btn2:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-form{display:grid;gap:12px;max-width:320px;margin:14px auto 0;text-align:left}
-label{font:600 14px "Cormorant SC",serif;letter-spacing:.05em;color:var(--soft)}
-input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfae;border-radius:4px;background:#fffdf9;font:16px "Cormorant Garamond",serif;color:var(--ink)}
+.btn2:focus-visible,.no:focus-visible,.cuantos button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px;padding-top:20px;border-top:1px solid rgba(184,146,74,.6)}
+.dos>div{padding:0 10px}.dos>div+div{border-left:1px solid rgba(184,146,74,.6)}
+.dos.uno{grid-template-columns:minmax(0,1fr)}.dos.uno>div{border:0}
+.dos h3{font:600 18px/1.1 "Cormorant SC",serif;color:var(--vino);margin:0 0 4px}
+.dos .ico{width:46px;height:46px}.dos .big,.dos .muted{line-height:1.2}.dos .muted{margin-top:4px}
+.dos a{display:inline-block;padding:10px;color:var(--vino)}
+[hidden]{display:none!important}
+.fam{display:block;font:600 22px/1.15 "Cormorant SC",serif;color:var(--vino);overflow-wrap:anywhere}
+.cuantos{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:14px}
+.cuantos button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--vino);background:none;color:var(--vino);font:400 26px/1 Georgia,serif;cursor:pointer;touch-action:manipulation}
+.cuantos button:disabled{opacity:.3}
+.cuantos output{font:400 48px/1 Gloock,serif;color:var(--vino);min-width:58px}
+.no{display:block;margin:6px auto 0;min-height:44px;padding:0 14px;border:0;background:none;color:var(--vino);font:600 17px "Cormorant Garamond",serif;text-decoration:underline;cursor:pointer}
 .end{display:grid;place-items:center;padding:10px 0 90px;text-align:center}
 .end{position:relative}
 .flor2{position:absolute;width:42cqw;left:8cqw;top:-14cqw;transform:rotate(-32deg);filter:drop-shadow(0 8px 10px rgba(40,25,10,.25))}
@@ -254,7 +264,8 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
     <svg class="orn" viewBox="0 0 140 16" fill="none" stroke="url(#gd)" stroke-width="1.1"><path d="M2 8h44c6 0 9-5 14-5M138 8H94c-6 0-9-5-14-5"/><path d="M46 8c6 0 9 5 14 5M94 8c-6 0-9 5-14 5"/><path d="M70 2l5 6-5 6-5-6z" fill="url(#gd)"/><circle cx="58" cy="8" r="1.4" fill="url(#gd)"/><circle cx="82" cy="8" r="1.4" fill="url(#gd)"/></svg>
     <div class="count" id="count"><div><b id="cd">--</b><span>días</span></div><div><b id="ch">--</b><span>horas</span></div><div><b id="cm">--</b><span>min</span></div><div><b id="cs2">--</b><span>seg</span></div></div>
   </div>
-  <div class="panel rv">
+  <div class="panel rv" id="detalles">
+    <div id="dPad">
     <h2>Padrinos</h2>
     <svg class="orn" viewBox="0 0 140 16" fill="none" stroke="url(#gd)" stroke-width="1.1"><path d="M2 8h44c6 0 9-5 14-5M138 8H94c-6 0-9-5-14-5"/><path d="M46 8c6 0 9 5 14 5M94 8c-6 0-9 5-14 5"/><path d="M70 2l5 6-5 6-5-6z" fill="url(#gd)"/><circle cx="58" cy="8" r="1.4" fill="url(#gd)"/><circle cx="82" cy="8" r="1.4" fill="url(#gd)"/></svg>
     <div class="pads">
@@ -263,32 +274,28 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
       <div><b>Arras</b><span data-k="padArras"><span class="ph">Nombres</span></span></div>
       <div><b>Lazo</b><span data-k="padLazo"><span class="ph">Nombres</span></span></div>
     </div>
+    </div>
+    <div class="dos" id="dos">
+      <div id="dVes"><svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M22 10l10 7 10-7 12 7-5 12-6-3v30H21V26l-6 3-5-12z"/><path d="M32 17v37M28 24l4-2 4 2"/></svg><h3>Vestimenta</h3>
+        <div class="big" data-k="vestimenta"></div><div class="muted" data-k="vestimentaNota"></div></div>
+      <div id="dReg"><svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="10" y="26" width="44" height="30"/><path d="M7 18h50v8H7zM32 18v38M32 18c-5-10-17-10-14-2s14 2 14 2c5-10 17-10 14-2s-14 2-14 2"/></svg><h3>Mesa de regalos</h3>
+        <div class="big" data-k="regalos"></div><div class="muted" data-k="regalosNota"></div><a id="regLink" href="#">Ver mesa</a></div>
+    </div>
   </div>
-  <div class="panel rv">
-    <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M22 10l10 7 10-7 12 7-5 12-6-3v30H21V26l-6 3-5-12z"/><path d="M32 17v37M28 24l4-2 4 2"/></svg>
-    <h2>Vestimenta</h2>
-    <div class="big" data-k="vestimenta"><span class="ph">Formal / Etiqueta</span></div>
-    <div class="muted" data-k="vestimentaNota"><span class="ph">Nota sobre colores o detalles</span></div>
-  </div>
-  <div class="panel rv">
-    <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="10" y="26" width="44" height="30"/><path d="M7 18h50v8H7zM32 18v38M32 18c-5-10-17-10-14-2s14 2 14 2c5-10 17-10 14-2s-14 2-14 2"/></svg>
-    <h2>Mesa de regalos</h2>
-    <div class="big" data-k="regalos"><span class="ph">Tienda y número de evento</span></div>
-    <div class="muted" data-k="regalosNota"><span class="ph">Lluvia de sobres u otra opción</span></div>
-    <a class="btn2" id="regLink" href="#">Ver mesa de regalos</a>
-  </div>
-  <div class="panel rv">
-    <h2>Confirma tu asistencia</h2>
+  <div class="panel rv" id="rsvp">
+    <h2>¿Nos acompañan?</h2>
     <svg class="orn" viewBox="0 0 140 16" fill="none" stroke="url(#gd)" stroke-width="1.1"><path d="M2 8h44c6 0 9-5 14-5M138 8H94c-6 0-9-5-14-5"/><path d="M46 8c6 0 9 5 14 5M94 8c-6 0-9 5-14 5"/><path d="M70 2l5 6-5 6-5-6z" fill="url(#gd)"/><circle cx="58" cy="8" r="1.4" fill="url(#gd)"/><circle cx="82" cy="8" r="1.4" fill="url(#gd)"/></svg>
-    <div class="muted">Agradeceremos tu respuesta antes del <span data-k="fechaLimite"><span class="ph">fecha límite</span></span></div>
-    <form id="rsvp">
-      <div><label for="rn">Nombre</label><input id="rn" name="rn" autocomplete="name" required></div>
-      <div><label for="rp">Número de personas</label><select id="rp" name="rp"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div><label for="ra">¿Asistirás?</label><select id="ra" name="ra"><option>Sí, ahí estaré</option><option>Lo siento, no podré asistir</option></select></div>
-      <button class="btn2" id="rsvpBtn" type="submit">Enviar por WhatsApp</button>
-      <img class="lacre" id="lacre" src="img/sello.webp" alt="">
-      <div class="muted" id="rsvpMsg" style="text-align:center"></div>
-    </form>
+    <b class="fam" id="rFam"></b>
+    <div class="big" id="rTxt">Cargando…</div>
+    <div id="rForm" hidden>
+      <div class="cuantos" id="rCuantos"><button type="button" id="rMenos" aria-label="Una persona menos">−</button><output id="rVan"></output><button type="button" id="rMas" aria-label="Una persona más">+</button></div>
+      <button class="btn2" type="button" id="rSi">Confirmar</button>
+      <button class="no" type="button" id="rNo">No podremos asistir</button>
+      <div class="muted">Antes del <span data-k="fechaLimite"><span class="ph">fecha límite</span></span></div>
+    </div>
+    <img class="lacre" id="lacre" src="img/sello.webp" alt="">
+    <button class="no" type="button" id="rCambiar" hidden>Cambiar respuesta</button>
+    <div class="muted" id="rsvpMsg" role="status"></div>
   </div>
   <div class="end rv">
     <img class="flor2" src="img/flores.webp" alt="">
@@ -311,7 +318,7 @@ input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cbbfa
 // ================== EDITA AQUÍ LOS DATOS DE LA BODA ==================
 // Lo que se deja en "" se ve como espacio pendiente.
 const DATOS = {
-  demo: true,                // true = la confirmación solo muestra el mensaje, no abre WhatsApp. En una boda real: false
+  demo: true,                // true = sin código en el enlace se muestra una familia de ejemplo. En una boda real: false
   novia: "Renata", novio: "Emilio",
   padreNovia: "Arturo Villaseñor", madreNovia: "Lucía Montes", padreNovio: "Javier Arriaga", madreNovio: "Elena Castellanos",
   fecha: "16 . OCTUBRE . 2027",            // como se verá
@@ -326,8 +333,9 @@ const DATOS = {
   regalos: "Lluvia de sobres", regalosNota: "Tu presencia es nuestro mejor regalo", regalosLink: "",
   fechaLimite: "16 de septiembre",
   telefono: "",              // WhatsApp con lada, ej. "526681234567"
+  familiaDemo: ["Familia Ríos Montoya", 4],   // solo para la demo: familia y pases de ejemplo
   foto: "",                  // archivo de la foto, ej. "img/foto.jpg"
-  musica: ""                 // canción que entregue el cliente, ej. "musica.mp3". Vacío = sin música ni botón
+  musica: "musica.mp3"       // Canon de Pachelbel, versión propia. Se cambia por la del cliente. Vacío = sin música ni botón
 };
 // =====================================================================
 
@@ -346,20 +354,71 @@ const link = (el, url) => { if (url) { el.href = url; el.target = '_blank'; el.r
 link($('mapC'), DATOS.mapaCeremonia); link($('mapR'), DATOS.mapaRecepcion);
 if (DATOS.regalosLink) link($('regLink'), DATOS.regalosLink); else $('regLink').remove();
 
-// RSVP por WhatsApp
-const tel = DATOS.telefono.replace(/\D/g, '');
-$('rsvp').addEventListener('submit', e => {
-  e.preventDefault();
-  const n = $('rn').value.trim();
-  const va = $('ra').selectedIndex === 0, boda = `la boda de ${DATOS.novia} y ${DATOS.novio}`;
-  const msg = va ? `¡Hola! Soy ${n}. Confirmo mi asistencia a ${boda}. Personas: ${$('rp').value}.`
-                 : `¡Hola! Soy ${n}. Lo siento, no podré asistir a ${boda}.`;
-  if (va && (DATOS.demo || tel)) sellar(); else $('lacre').classList.remove('cae');
-  if (DATOS.demo) { $('rsvpMsg').textContent = `Demostración: a los novios les llegaría este WhatsApp: “${msg}”`; return; }
-  if (!tel) { $('rsvpMsg').textContent = 'El número para confirmar aún no está configurado.'; return; }
-  const a = document.createElement('a'); a.href = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
-  $('rsvpMsg').textContent = 'Se abrió WhatsApp con tu confirmación. Solo presiona enviar.';
-});
+// Detalles: lo que no tiene datos no aparece
+document.querySelectorAll('.pads [data-k]').forEach(el => { if (!DATOS[el.dataset.k]) el.parentElement.remove(); });
+if (!document.querySelector('.pads').children.length) { $('dPad').remove(); $('dos').style.cssText = 'margin:0;padding:0;border:0'; }
+if (!DATOS.vestimenta) $('dVes').remove();
+if (!DATOS.regalos) $('dReg').remove();
+$('dos').classList.toggle('uno', $('dos').children.length < 2);
+if (!$('dos').children.length) $('dos').remove();
+if (!$('detalles').children.length) $('detalles').remove();
+
+// Confirmación. Los pases los asigna el anfitrión en anfitrion.html; aquí solo se responde.
+{
+const codigo = new URLSearchParams(location.search).get('c'), tel = DATOS.telefono.replace(/\D/g, '');
+let fam, van, ocupado = false;
+const lug = n => n === 1 ? '1 lugar' : `${n} lugares`, uno = () => fam.pases === 1;
+const contador = () => {
+  $('rVan').textContent = van; $('rMenos').disabled = van <= 1; $('rMas').disabled = van >= fam.pases;
+  $('rSi').textContent = uno() ? 'Sí, ahí estaré' : `Confirmar ${lug(van)}`;
+};
+const pregunta = () => {
+  van = fam.asistiran || fam.pases;
+  $('rTxt').textContent = `${uno() ? 'Te' : 'Les'} reservamos ${lug(fam.pases)}.` + (uno() ? '' : ' ¿Cuántos vendrán?');
+  $('rCuantos').hidden = uno(); $('rNo').textContent = uno() ? 'No podré asistir' : 'No podremos asistir';
+  $('rForm').hidden = false; $('rCambiar').hidden = true; $('lacre').classList.remove('cae'); $('rsvpMsg').textContent = ''; contador();
+};
+const respondida = festeja => {
+  const n = fam.asistiran;
+  $('rTxt').textContent = n ? `¡${uno() ? 'Te' : 'Los'} esperamos! ${n === 1 ? 'Confirmado 1 lugar' : `Confirmados ${n} lugares`}.` : `Gracias por avisarnos. ${uno() ? 'Te' : 'Los'} vamos a extrañar.`;
+  $('rForm').hidden = true; $('rCambiar').hidden = !fam.abierta; $('rsvpMsg').textContent = codigo ? '' : 'Demostración: no se guarda nada.';
+  if (n && festeja) sellar(); else $('lacre').classList.toggle('cae', !!n);
+};
+const mostrar = () => {
+  $('rFam').textContent = fam.nombre;
+  if (fam.asistiran !== null) respondida(false);
+  else if (fam.abierta) pregunta();
+  else $('rTxt').textContent = 'La fecha para confirmar ya pasó. Comunícate con los novios.';
+};
+const pedir = async cuerpo => {
+  const r = await fetch('/api/invitacion/' + encodeURIComponent(codigo), cuerpo && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const d = await r.json(); if (!r.ok) throw d.error; return d;
+};
+const responder = async n => {
+  if (ocupado) return; ocupado = true; $('rSi').disabled = $('rNo').disabled = true; $('rsvpMsg').textContent = codigo ? 'Guardando…' : '';
+  try { if (codigo) fam = await pedir({ asistiran: n }); else fam.asistiran = n; respondida(true); }
+  catch (e) {
+    if (e === 'excede_pases') { try { fam = await pedir(); pregunta(); } catch {} $('rsvpMsg').textContent = 'Los novios cambiaron sus lugares. Revisen y confirmen de nuevo.'; }
+    else $('rsvpMsg').textContent = e === 'fecha_vencida' ? 'La fecha para confirmar ya pasó. Comunícate con los novios.' : 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.';
+  }
+  ocupado = false; $('rSi').disabled = $('rNo').disabled = false;
+};
+$('rMenos').onclick = () => { van--; contador(); }; $('rMas').onclick = () => { van++; contador(); };
+$('rSi').onclick = () => responder(uno() ? 1 : van); $('rNo').onclick = () => responder(0); $('rCambiar').onclick = pregunta;
+const cargar = async () => {
+  try { fam = await pedir(); mostrar(); }
+  catch (e) {
+    $('rTxt').textContent = e === 'no_existe' ? 'No encontramos esta invitación. Revisa el enlace que te enviaron.' : 'No pudimos cargar tus lugares.';
+    if (e !== 'no_existe') { $('rCambiar').textContent = 'Intentar de nuevo'; $('rCambiar').hidden = false; $('rCambiar').onclick = () => { $('rCambiar').hidden = true; $('rCambiar').textContent = 'Cambiar respuesta'; $('rCambiar').onclick = pregunta; $('rTxt').textContent = 'Cargando…'; cargar(); }; }
+  }
+};
+if (codigo) cargar();
+else if (DATOS.demo) { fam = { nombre: DATOS.familiaDemo[0], pases: DATOS.familiaDemo[1], asistiran: null, abierta: true }; mostrar(); }
+else if (tel) { // paquete sencillo, sin control de pases
+  $('rTxt').textContent = 'Confírmanos por WhatsApp.';
+  const a = document.createElement('a'); a.className = 'btn2'; a.textContent = 'Confirmar'; link(a, `https://wa.me/${tel}?text=${encodeURIComponent(`¡Hola! Confirmo mi asistencia a la boda de ${DATOS.novia} y ${DATOS.novio}. Soy: `)}`); $('rTxt').after(a);
+} else $('rTxt').textContent = 'Abre la invitación desde el enlace personal que te enviaron.';
+}
 
 // Pétalos y sello de confirmación
 const petalo = css => { const p = document.createElement('i'); p.className = 'petalo'; p.style.cssText = css; $('stage').append(p); return p; };
@@ -435,9 +494,10 @@ layout();
 // Música
 const song = $('song'), mb = $('music');
 let ok = !!DATOS.musica;
-if (ok) { song.preload = 'auto'; song.src = DATOS.musica; }
+if (ok) { song.src = DATOS.musica; }
 song.addEventListener('error', () => { ok = false; mb.classList.remove('on'); });
 const st = () => mb.classList.toggle('playing', !song.paused);
+document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); }); // no sigue sonando al salir
 song.addEventListener('play', st); song.addEventListener('pause', st);
 mb.addEventListener('click', () => song.paused ? song.play().catch(() => {}) : song.pause());
 const start = () => { if (ok && song.paused) song.play().then(() => mb.classList.add('on')).catch(() => {}); };

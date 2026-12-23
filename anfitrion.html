@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Control de pases</title>
+<!-- Panel del anfitrión. Se abre con su enlace privado: anfitrion.html#CLAVE
+     #demo = ejemplo sin guardar nada     #nuevo = crear un evento (solo el estudio) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+Garamond:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--vino:#6b4a33;--ink:#33241f;--soft:#69574f;--oro:#b8924a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#b4a998 url(img/piedra.webp) center top/cover fixed;color:var(--ink);font:600 18px/1.35 "Cormorant Garamond",Georgia,serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 60px;display:grid;gap:14px}
+section,.fam{background:#fbf8f2;border-radius:6px;padding:18px 16px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #cda75a,0 6px 14px rgba(40,22,12,.22)}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;color:var(--vino);margin:0;line-height:1.1}
+h1{font-size:30px}h2{font-size:22px;margin-bottom:10px}
+p{margin:4px 0 0;color:var(--soft)}
+[hidden]{display:none!important}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;text-align:center}
+.nums b{display:block;font:400 30px/1 Gloock,Georgia,serif;color:var(--vino)}
+.nums span{font-size:15px;color:var(--soft)}
+.barra{height:12px;border-radius:9px;background:#e4dacb;overflow:hidden;display:flex;margin-top:12px}
+.barra i{background:#4f7048;transition:width .5s}.barra i+i{background:#d3b06a}
+form{display:grid;gap:10px}
+label{display:grid;gap:3px;color:var(--soft);font-size:16px}
+input,select{font:inherit;font-size:18px;color:var(--ink);width:100%;min-height:46px;padding:6px 12px;border:1px solid #bba98f;border-radius:6px;background:#fff}
+button,.b{font:inherit;min-height:46px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--vino);background:none;color:var(--vino);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.si{background:var(--vino);color:#fbf1de}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.paso{display:flex;align-items:center;gap:10px}
+.paso button{width:46px;padding:0;font-size:24px;flex:none}
+.paso b{font:400 26px/1 Gloock,Georgia,serif;min-width:32px;text-align:center;color:var(--vino)}
+.fam{display:grid;gap:10px}
+.fam header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fam h3{margin:0;font-size:21px;line-height:1.15;overflow-wrap:anywhere;flex:1 1 170px}
+.acc{display:flex;flex-wrap:wrap;gap:8px}.acc .si{flex:1 1 170px}
+.quitar{border-color:transparent;text-decoration:underline;padding:6px 8px}
+#aviso{position:sticky;bottom:12px;z-index:5;background:#33241f;color:#fff;border-radius:8px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1 id="titulo">Control de pases</h1>
+    <p id="sub">Cargando…</p>
+    <div id="resumen" hidden>
+      <div class="nums"><div><b id="nA"></b><span>asignados</span></div><div><b id="nC"></b><span>confirmados</span></div><div><b id="nP"></b><span>sin responder</span></div><div><b id="nL"></b><span>libres</span></div></div>
+      <div class="barra" aria-hidden="true"><i id="bC"></i><i id="bP"></i></div>
+      <p id="nota"></p>
+    </div>
+  </section>
+
+  <section id="nuevo" hidden>
+    <h2>Crear evento</h2>
+    <form id="fNuevo">
+      <label>Clave del estudio<input id="eClave" type="password" autocomplete="off" required></label>
+      <label>Nombre del evento<input id="eNombre" maxlength="80" placeholder="Boda de Renata y Emilio" required></label>
+      <label>Último día para confirmar<input id="eLimite" type="date" required></label>
+      <label>Lugares en total<input id="eTope" type="number" min="1" max="2000" inputmode="numeric" required></label>
+      <button class="si">Crear evento</button>
+    </form>
+    <div id="creado" hidden><p>Este es el enlace privado del anfitrión. Guárdalo ahora: no se vuelve a mostrar.</p><p><input id="eLink" readonly aria-label="Enlace privado"></p><p><button type="button" id="eCopiar">Copiar enlace</button></p></div>
+  </section>
+
+  <section id="agregar" hidden>
+    <h2>Agregar familia</h2>
+    <form id="fFam">
+      <label>Nombre en la invitación<input id="aNombre" maxlength="80" placeholder="Familia Ríos Montoya" autocomplete="off" required></label>
+      <label>WhatsApp (opcional)<input id="aTel" type="tel" maxlength="20" placeholder="10 dígitos" autocomplete="off"></label>
+      <div class="paso"><span style="flex:1">Pases</span><button type="button" id="aMenos" aria-label="Un pase menos">−</button><b id="aPases" aria-live="polite">2</b><button type="button" id="aMas" aria-label="Un pase más">+</button></div>
+      <button class="si">Agregar</button>
+    </form>
+  </section>
+
+  <section id="filtros" hidden>
+    <label>Mostrar<select id="ver"><option value="">Todas las familias</option><option value="p">Sin responder</option><option value="s">Asistirán</option><option value="n">No asistirán</option></select></label>
+    <p><button type="button" id="csv">Descargar lista</button></p>
+  </section>
+  <div id="lista" style="display:grid;gap:12px"></div>
+  <div id="aviso" role="status" hidden></div>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i), clave = location.hash.slice(1), DEMO = clave === 'demo';
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
+let ev, fams = [], reloj;
+const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 5000); };
+
+// Ejemplo sin servidor, con las mismas reglas
+const caja = { evento: { nombre: 'Boda de Renata y Emilio (ejemplo)', limite: '2027-09-16', tope: 40 }, familias: [
+  { id: 1, codigo: 'ejemplo1', nombre: 'Familia Ríos Montoya', telefono: '', pases: 4, asistiran: 3 }, { id: 2, codigo: 'ejemplo2', nombre: 'Tía Lupita y Don Ernesto', telefono: '', pases: 2, asistiran: null },
+  { id: 3, codigo: 'ejemplo3', nombre: 'Familia Salgado', telefono: '', pases: 5, asistiran: 5 }, { id: 4, codigo: 'ejemplo4', nombre: 'Mariana Torres', telefono: '', pases: 1, asistiran: 0 }] };
+const demo = (m, id, c) => {
+  const F = caja.familias, i = F.findIndex(f => f.id === id), otros = F.reduce((s, f) => s + (f.id === id ? 0 : f.pases), 0);
+  if (m === 'DELETE') F.splice(i, 1);
+  if ((m === 'POST' || m === 'PATCH') && otros + c.pases > caja.evento.tope) throw 'sin_lugares';
+  if (m === 'POST') F.push({ asistiran: null, ...c, id: Date.now(), codigo: 'ejemplo' + F.length });
+  if (m === 'PATCH') Object.assign(F[i], c);
+  return structuredClone(caja);
+};
+const api = async (m, id, c) => {
+  if (DEMO) return demo(m, id, c);
+  let r, d;
+  try { r = await fetch('/api/familias' + (id ? '/' + id : ''), { method: m, headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(c || {}) }); d = await r.json(); }
+  catch { throw 'error'; }
+  if (!r.ok) throw d.error; return d;
+};
+let enviando = false;
+const hacer = async (...a) => {
+  if (enviando) return false; enviando = true;
+  try { const d = await api(...a); ev = d.evento; fams = d.familias; return true; }
+  catch (e) { aviso(MSJ[e] || MSJ.error); return false; }
+  finally { enviando = false; if (ev) pintar(); }
+};
+
+const enlace = f => new URL('./?c=' + f.codigo, location.href.split('#')[0]).href;
+const copiar = async t => { try { await navigator.clipboard.writeText(t); aviso('Enlace copiado.'); } catch { prompt('Copia el enlace:', t); } };
+const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
+
+function pintar() {
+  const A = fams.reduce((s, f) => s + f.pases, 0), C = fams.reduce((s, f) => s + (f.asistiran || 0), 0), P = fams.reduce((s, f) => s + (f.asistiran === null ? f.pases : 0), 0), sobran = A - C - P;
+  $('titulo').textContent = ev.nombre;
+  $('sub').textContent = 'Confirmar antes del ' + new Date(ev.limite + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('nA').textContent = A; $('nC').textContent = C; $('nP').textContent = P; $('nL').textContent = ev.tope - A;
+  $('bC').style.width = C / ev.tope * 100 + '%'; $('bP').style.width = P / ev.tope * 100 + '%';
+  $('nota').textContent = `${ev.tope} lugares en total.` + (sobran > 0 ? ` ${sobran} de los asignados no se usarán: baja los pases de esas familias para dárselos a alguien más.` : '');
+  $('resumen').hidden = $('agregar').hidden = $('filtros').hidden = false;
+  const v = $('ver').value;
+  $('lista').replaceChildren(...fams.filter(f => !v || (v === 'p' ? f.asistiran === null : v === 'n' ? f.asistiran === 0 : f.asistiran > 0)).map(f => {
+    const guardar = c => hacer('PATCH', f.id, { nombre: f.nombre, telefono: f.telefono, pases: f.pases, asistiran: f.asistiran, ...c });
+    const cambia = n => {
+      if (f.asistiran > n) { if (!confirm(`${f.nombre} confirmó ${f.asistiran}. Si le dejas ${n}, tendrá que volver a confirmar. ¿Continuar?`)) return; return guardar({ pases: n, asistiran: null }); }
+      guardar({ pases: n });
+    };
+    const sel = el('select', { onchange: e => guardar({ asistiran: e.target.value === '' ? null : +e.target.value }) }, new Option('Sin responder', ''), new Option('No asistirán', 0));
+    for (let i = 1; i <= f.pases; i++) sel.add(new Option(i === 1 ? 'Asistirá 1' : `Asistirán ${i}`, i));
+    sel.value = f.asistiran ?? ''; sel.setAttribute('aria-label', 'Respuesta de ' + f.nombre);
+    const tel = f.telefono.length === 10 ? '52' + f.telefono : f.telefono;
+    const msj = `Hola, ${f.nombre}. Con mucha alegría queremos compartirles nuestra invitación. Les reservamos ${f.pases} ${f.pases === 1 ? 'lugar' : 'lugares'}. Ábranla y confirmen aquí: ${enlace(f)}`;
+    return el('article', { className: 'fam' },
+      el('header', {}, el('h3', { textContent: f.nombre }), el('div', { className: 'paso' },
+        el('button', { type: 'button', textContent: '−', ariaLabel: 'Un pase menos', disabled: f.pases <= 1, onclick: () => cambia(f.pases - 1) }), el('b', { textContent: f.pases }),
+        el('button', { type: 'button', textContent: '+', ariaLabel: 'Un pase más', disabled: f.pases >= 20, onclick: () => cambia(f.pases + 1) }))),
+      sel,
+      el('div', { className: 'acc' },
+        DEMO ? el('button', { type: 'button', className: 'si', textContent: 'Enviar por WhatsApp', onclick: () => aviso('Ejemplo: se abriría WhatsApp con: “' + msj.split(' Ábranla')[0] + '”') })
+             : el('a', { className: 'b si', textContent: 'Enviar por WhatsApp', target: '_blank', rel: 'noopener', href: `https://wa.me/${tel}?text=${encodeURIComponent(msj)}` }),
+        el('button', { type: 'button', textContent: 'Copiar enlace', onclick: () => DEMO ? aviso('Es un ejemplo: aquí se copia el enlace de la familia.') : copiar(enlace(f)) }),
+        el('button', { type: 'button', className: 'quitar', textContent: 'Quitar', onclick: () => { if (DEMO || confirm(`¿Quitar a ${f.nombre}? Su enlace dejará de funcionar.`)) hacer('DELETE', f.id); } })));
+  }));
+}
+
+let nuevos = 2; const paso = d => { nuevos = Math.min(20, Math.max(1, nuevos + d)); $('aPases').textContent = nuevos; };
+$('aMenos').onclick = () => paso(-1); $('aMas').onclick = () => paso(1);
+$('fFam').onsubmit = async e => {
+  e.preventDefault(); const nombre = $('aNombre').value.trim(); if (!nombre) return;
+  if (await hacer('POST', 0, { nombre, telefono: $('aTel').value.replace(/\D/g, ''), pases: nuevos })) { $('fFam').reset(); aviso(`${nombre}: ${nuevos} ${nuevos === 1 ? 'pase' : 'pases'}.`); }
+};
+$('ver').onchange = pintar;
+$('csv').onclick = () => {
+  const c = t => { t = String(t); if (/^[=+\-@\t]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const t = [['Familia', 'WhatsApp', 'Pases', 'Asistirán', 'Respuesta'], ...fams.map(f => [f.nombre, f.telefono, f.pases, f.asistiran ?? '', f.asistiran === null ? 'Sin responder' : f.asistiran ? 'Asiste' : 'No asiste'])].map(r => r.map(c).join(',')).join('\r\n');
+  const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' })), download: 'invitados.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$('fNuevo').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + $('eClave').value, 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
+    if (!r.ok) return aviso(MSJ[d.error] || MSJ.error);
+    $('eLink').value = location.href.split('#')[0] + '#' + d.clave; $('fNuevo').hidden = true; $('creado').hidden = false;
+  } catch { aviso(MSJ.error); }
+};
+$('eCopiar').onclick = () => copiar($('eLink').value);
+addEventListener('hashchange', () => location.reload());
+
+if (clave === 'nuevo') { $('sub').textContent = 'Solo para el estudio.'; $('nuevo').hidden = false; }
+else if (!clave) $('sub').textContent = 'Abre este panel con el enlace privado que te dieron.';
+else hacer('GET').then(ok => { if (!ok) $('sub').textContent = $('aviso').textContent; });
+// Trae las respuestas nuevas al volver a la pantalla
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ev && !DEMO) hacer('GET'); });
+}
+</script>
+</body>
+</html>

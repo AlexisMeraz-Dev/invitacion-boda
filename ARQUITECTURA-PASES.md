@@ -1,7 +1,7 @@
 # Arquitectura de los pases
 
-Estado: propuesta, sin construir. Se integra al diseño actual de `index.html`: la sección **Confirma tu asistencia** mostrará los pases de la familia.
-
+**Construido:** base de datos, confirmación del invitado con límite y panel del anfitrión (`functions/api/`, `anfitrion.html`). Probado en local; falta activarlo en Cloudflare.
+**Pendiente:** QR, escáner de entrada, historial de cambios y borrado automático a los 30 días. Lo que abajo se refiere a la entrada es propuesta.
 ## Regla central
 
 **El anfitrión asigna los pases. El invitado solo responde.**
@@ -30,7 +30,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 1. El estudio crea el evento y entrega al anfitrión su enlace privado.
 2. El anfitrión agrega "Familia Ríos Montoya, 4 pases" y toca **Enviar por WhatsApp**.
 3. La familia abre su enlace: la invitación la saluda por su nombre y en **Confirma tu asistencia** dice "les reservaron 4 lugares".
-4. Confirma 3. El servidor revisa que sean 4 o menos y que no haya vencido la fecha. Aparece su QR.
+4. Confirma 3. El servidor revisa que sean 4 o menos y que no haya vencido la fecha. (Etapa 4: aparece su QR.)
 5. El anfitrión ve: 4 asignados, 3 confirmados, 1 lugar libre que puede reasignar.
 6. En la entrada se escanea el QR y se registra cuántos llegaron, aunque lleguen en grupos.
 
@@ -38,10 +38,10 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 
 | Tabla | Campos |
 |---|---|
-| `eventos` | id, nombre, fecha, fecha_limite, tope_pases, clave_anfitrion (cifrada), pin_entrada (cifrado), datos de la invitación |
-| `familias` | id, evento_id, codigo, nombre, telefono, pases, estado (pendiente, confirmada, no_asiste), asistiran, codigo_qr, respondio_en |
-| `entradas` | id (lo genera el escáner), familia_id, personas, hora, dispositivo, anulada |
-| `cambios` | familia_id, quién, qué cambió, hora |
+| `eventos` | id, nombre, limite, tope, clave_hash (la clave no se guarda), creado |
+| `familias` | id, evento_id, codigo, nombre, telefono, pases, asistiran (vacío = sin responder, 0 = no asiste), respondio |
+| `entradas` (pendiente) | id (lo genera el escáner), familia_id, personas, hora, dispositivo, anulada |
+| `cambios` (pendiente) | familia_id, quién, qué cambió, hora |
 
 - `codigo` abre la invitación. `codigo_qr` es distinto y se crea al confirmar, así que conocer el enlace no basta para fabricar un QR.
 - Lo que entró se calcula sumando `entradas`; nunca se guarda como un número suelto.
@@ -51,11 +51,12 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 | Ruta | Quién | Para qué |
 |---|---|---|
 | `GET /api/invitacion/:codigo` | Invitado | Nombre, pases y respuesta actual. Nunca el teléfono |
-| `POST /api/invitacion/:codigo/respuesta` | Invitado | `{asiste, personas}` |
+| `POST /api/invitacion/:codigo` | Invitado | `{asistiran}`, de 0 a sus pases |
+| `POST /api/eventos` | Estudio | Crea el evento y devuelve la clave del anfitrión |
 | `GET, POST, PATCH, DELETE /api/familias` | Anfitrión | Lista, pases y cambios |
-| `POST /api/entrada/buscar` | Entrada | Familia y lugares restantes |
-| `POST /api/entrada/registrar` | Entrada | `{id, codigo_qr, personas}` |
-| `GET /api/entrada/lista` | Entrada | Copia para trabajar sin internet |
+| `POST /api/entrada/buscar` (pendiente) | Entrada | Familia y lugares restantes |
+| `POST /api/entrada/registrar` (pendiente) | Entrada | `{id, codigo_qr, personas}` |
+| `GET /api/entrada/lista` (pendiente) | Entrada | Copia para trabajar sin internet |
 
 ## Casos que hay que resolver
 

@@ -33,7 +33,7 @@ Apaga el Wi-Fi y usa datos de Telcel:
 
 - [ ] El enlace `pages.dev` abre y se ve el sello.
 - [ ] La tarjeta sale del sobre y se ven las imágenes.
-- [ ] Ubicación, Calendario, Confirmar y Regalos abren.
+- [ ] Suena la música y abren las ubicaciones.
 - [ ] Al mandar el enlace por WhatsApp salen la imagen, los nombres y la fecha.
 - [ ] Abre también en otro celular con Telcel y, si puedes, con AT&T o Movistar.
 
@@ -44,3 +44,12 @@ Si `pages.dev` **no abre** con Telcel, no compres el dominio todavía. Un domini
 1. Compra el dominio y agrégalo en el proyecto, en **Custom domains**.
 2. En **Settings > Environment variables**, crea `SITIO_URL` para producción con tu dirección completa, ej. `https://midominio.com`.
 3. Vuelve a publicar (**Retry deployment**) para que la vista previa de WhatsApp use el dominio.
+
+## 6. Activar los pases
+
+1. En Cloudflare, abre **Storage & Databases > D1** y crea una base llamada `pases`. No hay que crear tablas.
+2. En tu proyecto de Pages, abre **Settings > Bindings**, agrega **D1 database** con el nombre de variable `DB` y elige `pases`.
+3. En **Settings > Variables and Secrets**, agrega `ADMIN_CLAVE`, márcala como secreta (**Encrypt**) y pon una clave de 20 letras o más. Es solo tuya: no la compartas ni la subas al repositorio.
+4. Vuelve a publicar (**Retry deployment**).
+5. Abre `https://TU-SITIO/anfitrion.html#nuevo`, crea el evento y guarda el enlace privado que te da. No se vuelve a mostrar.
+6. Prueba: agrega una familia con 2 pases, abre su enlace en otro celular y confirma.
