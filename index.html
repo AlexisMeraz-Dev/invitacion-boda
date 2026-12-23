@@ -238,6 +238,7 @@ body{background:#9c9180 url(img/piedra.webp) center/cover fixed;color:var(--ink)
 .btn2:hover{background:var(--vino2)}
 .btn2.off{opacity:.45;pointer-events:none}
 .btn2:focus-visible,.no:focus-visible,.cuantos button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pads>:last-child:nth-child(odd){grid-column:1/-1}
 .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px;padding-top:20px;border-top:1px solid rgba(184,146,74,.6)}
 .dos>div{padding:0 10px}.dos>div+div{border-left:1px solid rgba(184,146,74,.6)}
 .dos.uno{grid-template-columns:minmax(0,1fr)}.dos.uno>div{border:0}
@@ -346,6 +347,17 @@ if (DATOS.novia && DATOS.novio) {
   $('m1').textContent = ini(DATOS.novia); $('m2').textContent = ini(DATOS.novio);
   $('tagMono').textContent = $('tagMono2').textContent = ini(DATOS.novia) + ini(DATOS.novio);
 }
+// Las iniciales anchas (M, W...) se reducen y se centran para que quepan en la etiqueta
+const ajustar = () => ['tagMono', 'tagMono2'].forEach(id => {
+  const t = $(id), x = document.createElement('canvas').getContext('2d');
+  t.style.fontSize = t.style.translate = '';
+  const px = parseFloat(getComputedStyle(t).fontSize); x.font = `${px}px ${getComputedStyle(t).fontFamily}`;
+  const m = x.measureText(t.textContent), tinta = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, e = Math.min(1, t.parentElement.offsetWidth * .68 / tinta);
+  if (e === 1) return;
+  t.style.fontSize = px * e / $('stage').clientWidth * 100 + 'cqw';
+  t.style.translate = (m.width - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2 * e + 'px 0';
+});
+ajustar(); document.fonts.addEventListener('loadingdone', ajustar); addEventListener('resize', ajustar);
 if (DATOS.novia && DATOS.novio) $('coverNames').textContent = `${DATOS.novia} & ${DATOS.novio}`;
 if (DATOS.foto) $('photo').style.backgroundImage = `url("${DATOS.foto}")`;
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
@@ -354,6 +366,19 @@ const link = (el, url) => { if (url) { el.href = url; el.target = '_blank'; el.r
 link($('mapC'), DATOS.mapaCeremonia); link($('mapR'), DATOS.mapaRecepcion);
 if (DATOS.regalosLink) link($('regLink'), DATOS.regalosLink); else $('regLink').remove();
 
+// En una boda real, los padres que no se escribieron no aparecen
+if (!DATOS.demo) {
+  const pares = document.querySelector('.parents');
+  for (const par of [...pares.children]) {
+    const [a, b] = par.querySelectorAll('span'), va = DATOS[a.dataset.k], vb = DATOS[b.dataset.k];
+    if (!va || !vb) par.querySelector('br').remove();
+    if (!va) a.remove();
+    if (!vb) b.remove();
+    if (!va && !vb) par.remove();
+  }
+  if (pares.children.length === 1) pares.style.gridTemplateColumns = '1fr';
+  if (!pares.children.length) { document.querySelector('.t1').remove(); pares.remove(); }
+}
 // Detalles: lo que no tiene datos no aparece
 document.querySelectorAll('.pads [data-k]').forEach(el => { if (!DATOS[el.dataset.k]) el.parentElement.remove(); });
 if (!document.querySelector('.pads').children.length) { $('dPad').remove(); $('dos').style.cssText = 'margin:0;padding:0;border:0'; }
@@ -406,7 +431,13 @@ const responder = async n => {
 $('rMenos').onclick = () => { van--; contador(); }; $('rMas').onclick = () => { van++; contador(); };
 $('rSi').onclick = () => responder(uno() ? 1 : van); $('rNo').onclick = () => responder(0); $('rCambiar').onclick = pregunta;
 const cargar = async () => {
-  try { fam = await pedir(); mostrar(); }
+  try {
+    fam = await pedir();
+    // Si el enlace se abrió en la página de otra boda, se manda a la suya
+    const suya = fam.sitio ? `/${fam.sitio}/` : '/';
+    if (fam.sitio !== (DATOS.sitio || '') && location.pathname !== suya) return location.replace(suya + '?c=' + encodeURIComponent(codigo));
+    mostrar();
+  }
   catch (e) {
     $('rTxt').textContent = e === 'no_existe' ? 'No encontramos esta invitación. Revisa el enlace que te enviaron.' : 'No pudimos cargar tus lugares.';
     if (e !== 'no_existe') { $('rCambiar').textContent = 'Intentar de nuevo'; $('rCambiar').hidden = false; $('rCambiar').onclick = () => { $('rCambiar').hidden = true; $('rCambiar').textContent = 'Cambiar respuesta'; $('rCambiar').onclick = pregunta; $('rTxt').textContent = 'Cargando…'; cargar(); }; }

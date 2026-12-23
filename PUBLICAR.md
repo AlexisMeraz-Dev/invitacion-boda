@@ -51,5 +51,5 @@ Si `pages.dev` **no abre** con Telcel, no compres el dominio todavía. Un domini
 2. En tu proyecto de Pages, abre **Settings > Bindings**, agrega **D1 database** con el nombre de variable `DB` y elige `pases`.
 3. En **Settings > Variables and Secrets**, agrega `ADMIN_CLAVE`, márcala como secreta (**Encrypt**) y pon una clave de 20 letras o más. Es solo tuya: no la compartas ni la subas al repositorio.
 4. Vuelve a publicar (**Retry deployment**).
-5. Abre `https://TU-SITIO/anfitrion.html#nuevo`, crea el evento y guarda el enlace privado que te da. No se vuelve a mostrar.
+5. Abre `https://TU-SITIO/CARPETA-DE-LA-BODA/anfitrion.html#nuevo` (o sin la carpeta, para ensayar con la demo), crea el evento y guarda el enlace privado que te da. No se vuelve a mostrar.
 6. Prueba: agrega una familia con 2 pases, abre su enlace en otro celular y confirma.

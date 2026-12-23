@@ -1,3 +1,7 @@
 dist/
 node_modules/
 .wrangler/
+
+# El repositorio es público: no subir datos de clientes. Quitar estas dos líneas cuando sea privado.
+clientes/*/
+!clientes/_plantilla/

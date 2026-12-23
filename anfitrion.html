@@ -86,8 +86,9 @@ button:disabled{opacity:.4;cursor:default}
 </main>
 <script>
 {
+const SITIO = '', EVENTO = null; // los llena herramientas/armar.mjs
 const $ = i => document.getElementById(i), clave = location.hash.slice(1), DEMO = clave === 'demo';
-const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', sitio_ocupado: 'Esta boda ya tiene un evento creado.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
 let ev, fams = [], reloj;
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 5000); };
 
@@ -118,7 +119,7 @@ const hacer = async (...a) => {
   finally { enviando = false; if (ev) pintar(); }
 };
 
-const enlace = f => new URL('./?c=' + f.codigo, location.href.split('#')[0]).href;
+const enlace = f => new URL((ev.sitio ? `/${ev.sitio}/` : './') + '?c=' + f.codigo, location.href.split('#')[0]).href;
 const copiar = async t => { try { await navigator.clipboard.writeText(t); aviso('Enlace copiado.'); } catch { prompt('Copia el enlace:', t); } };
 const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 
@@ -170,7 +171,7 @@ $('csv').onclick = () => {
 $('fNuevo').onsubmit = async e => {
   e.preventDefault();
   try {
-    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + $('eClave').value, 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
+    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + $('eClave').value, 'Content-Type': 'application/json' }, body: JSON.stringify({ sitio: SITIO, nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
     if (!r.ok) return aviso(MSJ[d.error] || MSJ.error);
     $('eLink').value = location.href.split('#')[0] + '#' + d.clave; $('fNuevo').hidden = true; $('creado').hidden = false;
   } catch { aviso(MSJ.error); }
@@ -178,7 +179,7 @@ $('fNuevo').onsubmit = async e => {
 $('eCopiar').onclick = () => copiar($('eLink').value);
 addEventListener('hashchange', () => location.reload());
 
-if (clave === 'nuevo') { $('sub').textContent = 'Solo para el estudio.'; $('nuevo').hidden = false; }
+if (clave === 'nuevo') { $('sub').textContent = 'Solo para el estudio.'; $('nuevo').hidden = false; if (EVENTO) { $('eNombre').value = EVENTO.nombre; $('eLimite').value = EVENTO.limite; $('eTope').value = EVENTO.tope; } }
 else if (!clave) $('sub').textContent = 'Abre este panel con el enlace privado que te dieron.';
 else hacer('GET').then(ok => { if (!ok) $('sub').textContent = $('aviso').textContent; });
 // Trae las respuestas nuevas al volver a la pantalla

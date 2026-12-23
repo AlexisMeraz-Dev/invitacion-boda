@@ -6,7 +6,7 @@
 const TABLAS = [
   `CREATE TABLE IF NOT EXISTS eventos (
     id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, limite TEXT NOT NULL, tope INTEGER NOT NULL,
-    clave_hash TEXT NOT NULL UNIQUE, creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+    clave_hash TEXT NOT NULL UNIQUE, sitio TEXT NOT NULL DEFAULT '', creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
   `CREATE TABLE IF NOT EXISTS familias (
     id INTEGER PRIMARY KEY, evento_id INTEGER NOT NULL REFERENCES eventos(id), codigo TEXT NOT NULL UNIQUE,
     nombre TEXT NOT NULL, telefono TEXT NOT NULL DEFAULT '', pases INTEGER NOT NULL CHECK (pases BETWEEN 1 AND 20),
@@ -40,7 +40,7 @@ export async function onRequest({ request, env, params }) {
     if (zona === 'invitacion' && id && !extra) return await invitado(env.DB, metodo, id, cuerpo);
     if (zona === 'eventos' && !id && metodo === 'POST') return await crearEvento(env, clave, cuerpo);
     if (zona === 'familias' && !extra) {
-      const ev = clave && await env.DB.prepare('SELECT id, nombre, limite, tope FROM eventos WHERE clave_hash = ?').bind(await hash(clave)).first();
+      const ev = clave && await env.DB.prepare('SELECT id, nombre, limite, tope, sitio FROM eventos WHERE clave_hash = ?').bind(await hash(clave)).first();
       if (!ev) return falla('sin_permiso', 401);
       return await anfitrion(env.DB, metodo, ev, Number(id), cuerpo);
     }
@@ -66,24 +66,27 @@ async function invitado(db, metodo, codigo, { asistiran }) {
   const f = await leer(db, codigo);
   return f ? json({ ...f, abierta: !!f.abierta }) : falla('no_existe', 404);
 }
-const leer = (db, codigo) => db.prepare(`SELECT f.nombre, f.pases, f.asistiran, e.limite >= ${HOY} AS abierta
+const leer = (db, codigo) => db.prepare(`SELECT f.nombre, f.pases, f.asistiran, e.sitio, e.limite >= ${HOY} AS abierta
   FROM familias f JOIN eventos e ON e.id = f.evento_id WHERE f.codigo = ?`).bind(codigo).first();
 
 // ---------- Estudio ----------
 async function crearEvento(env, clave, c) {
   if (!env.ADMIN_CLAVE || env.ADMIN_CLAVE.length < 20) return falla('falta_admin_clave', 503);
   if (await hash(clave) !== await hash(env.ADMIN_CLAVE)) return falla('sin_permiso', 401);
-  const nombre = texto(c.nombre, 80);
+  const nombre = texto(c.nombre, 80), sitio = c.sitio ?? ''; // sitio = carpeta de la boda
+  if (typeof sitio !== 'string' || !/^[a-z0-9-]{0,40}$/.test(sitio)) return falla('datos_invalidos');
   if (!nombre || !/^\d{4}-\d{2}-\d{2}$/.test(c.limite) || isNaN(Date.parse(c.limite)) || !entero(c.tope, 1, 2000)) return falla('datos_invalidos');
   await env.DB.batch(TABLAS.map(t => env.DB.prepare(t)));
   const nueva = azar(28);
-  await env.DB.prepare('INSERT INTO eventos (nombre, limite, tope, clave_hash) VALUES (?, ?, ?, ?)').bind(nombre, c.limite, c.tope, await hash(nueva)).run();
+  const r = await env.DB.prepare(`INSERT INTO eventos (nombre, limite, tope, clave_hash, sitio)
+    SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?5 = '' OR NOT EXISTS (SELECT 1 FROM eventos WHERE sitio = ?5)`).bind(nombre, c.limite, c.tope, await hash(nueva), sitio).run();
+  if (!r.meta.changes) return falla('sitio_ocupado', 409);
   return json({ clave: nueva }, 201); // solo se muestra esta vez
 }
 
 // ---------- Anfitrión ----------
 async function anfitrion(db, metodo, ev, id, c) {
-  const lista = async (status = 200) => json({ evento: { nombre: ev.nombre, limite: ev.limite, tope: ev.tope },
+  const lista = async (status = 200) => json({ evento: { nombre: ev.nombre, limite: ev.limite, tope: ev.tope, sitio: ev.sitio },
     familias: (await db.prepare('SELECT id, codigo, nombre, telefono, pases, asistiran FROM familias WHERE evento_id = ? ORDER BY nombre COLLATE NOCASE').bind(ev.id).all()).results }, status);
   if (metodo === 'GET') return lista();
   if (metodo === 'DELETE') {

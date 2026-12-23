@@ -24,11 +24,12 @@ esac
 
 rm -rf dist
 mkdir dist
-cp -R index.html anfitrion.html img _headers dist/
+cp -R index.html anfitrion.html 404.html img _headers dist/
 for f in *.mp3; do if [ -f "$f" ]; then cp "$f" dist/; fi; done
 
 sed "s#https://alexismeraz-dev\.github\.io/invitacion-boda#$URL#g" index.html > dist/index.html
 if ! grep -q "content=\"$URL/img/vista-previa.jpg\"" dist/index.html; then
   echo "No se pudo poner la dirección en la vista previa (og:image)." >&2; exit 1
 fi
+node herramientas/armar.mjs "$URL"
 echo "Listo: dist/ para $URL"

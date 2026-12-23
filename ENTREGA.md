@@ -1,6 +1,6 @@
 # Sistema de entrega
 
-Estado: propuesta. Lo marcado como pendiente no está construido.
+Estado: la base (paso 1 del orden de trabajo) está construida. Lo demás es propuesta.
 
 ## Regla central
 
@@ -74,24 +74,24 @@ No se pasa de etapa sin lo de la columna derecha.
 
 ## Qué falta para poder cumplirlo
 
-Revisado en el código. Hoy cada punto obliga a tocar código o deja pasar un error.
+Los puntos 1 a 5 y 10 ya están resueltos; se conservan como referencia de lo que cuidan las herramientas.
 
-| # | Hoy | Solución |
-|---|---|---|
-| 1 | Los datos se escriben dentro de `index.html`: un sitio completo por boda | Una carpeta por cliente con su archivo de datos, foto y canción; `publicar.sh` arma todas |
-| 2 | La fecha se escribe en cuatro lugares (tarjeta, cuenta regresiva, dos descripciones) y la fecha límite en dos | Escribir cada una una vez y generar las demás |
-| 3 | La vista previa de WhatsApp se hace a mano | Generarla con los nombres y la foto |
-| 4 | Un dato vacío, como un padre que no debe aparecer, puede verse como espacio pendiente | Ocultarlo, y no publicar si falta un dato obligatorio |
-| 5 | Si se olvida apagar `demo`, los invitados ven una familia de ejemplo | Las carpetas de clientes nunca son demo |
-| 6 | La fecha límite y el total de lugares no se pueden cambiar después de crear el evento | Agregarlo a la zona del estudio |
-| 7 | Si el anfitrión pierde su enlace, no se puede recuperar | Botón del estudio para darle uno nuevo |
-| 8 | Hay un solo estilo y los colores están en el código | 3 estilos cerrados |
-| 9 | El repositorio es público: los datos de clientes quedarían a la vista | Hacerlo privado antes del primer cliente (Cloudflare Pages lo admite; el enlace de GitHub Pages dejaría de servir en el plan gratis) |
-| 10 | La invitación puede salir en buscadores | Pedir que no se indexe |
+| # | Problema | Solución | Estado |
+|---|---|---|---|
+| 1 | Los datos se escriben dentro de `index.html`: un sitio completo por boda | Una carpeta por cliente con su archivo de datos, foto y canción; `publicar.sh` arma todas | Listo |
+| 2 | La fecha se escribe en cuatro lugares (tarjeta, cuenta regresiva, dos descripciones) y la fecha límite en dos | Escribir cada una una vez y generar las demás | Listo |
+| 3 | La vista previa de WhatsApp se hace a mano | Generarla con los nombres y la foto | Listo |
+| 4 | Un dato vacío, como un padre que no debe aparecer, puede verse como espacio pendiente | Ocultarlo, y no publicar si falta un dato obligatorio | Listo |
+| 5 | Si se olvida apagar `demo`, los invitados ven una familia de ejemplo | Las carpetas de clientes nunca son demo | Listo |
+| 6 | La fecha límite y el total de lugares no se pueden cambiar después de crear el evento | Agregarlo a la zona del estudio | Pendiente |
+| 7 | Si el anfitrión pierde su enlace, no se puede recuperar | Botón del estudio para darle uno nuevo | Pendiente |
+| 8 | Hay un solo estilo y los colores están en el código | 3 estilos cerrados | Pendiente |
+| 9 | El repositorio es público: los datos de clientes quedarían a la vista | Hacerlo privado antes del primer cliente (Cloudflare Pages lo admite; el enlace de GitHub Pages dejaría de servir en el plan gratis) | Pendiente |
+| 10 | La invitación puede salir en buscadores | Pedir que no se indexe | Listo |
 
 ## Orden de trabajo
 
-1. **Base:** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
+1. **Base (lista):** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
 2. **Estudio:** puntos 6 y 7.
 3. **Estilos:** punto 8.
 4. **Ensayo:** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.

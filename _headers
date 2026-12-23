@@ -2,6 +2,10 @@
   Cache-Control: public, max-age=86400
 /*.mp3
   Cache-Control: public, max-age=86400
+/:boda/anfitrion*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
 /anfitrion*
   X-Robots-Tag: noindex
   Referrer-Policy: no-referrer
