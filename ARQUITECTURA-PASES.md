@@ -1,6 +1,6 @@
 # Arquitectura de los pases
 
-Estado: propuesta, sin construir. El diseño que la acompaña está en `prototipo/index.html`.
+Estado: propuesta, sin construir. Se integra al diseño actual de `index.html`: la hoja **Confirmar** mostrará los pases de la familia.
 
 ## Regla central
 
@@ -29,7 +29,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 
 1. El estudio crea el evento y entrega al anfitrión su enlace privado.
 2. El anfitrión agrega "Familia Ríos Montoya, 4 pases" y toca **Enviar por WhatsApp**.
-3. La familia abre su enlace: el sobre lleva su nombre y la tarjeta dice "les reservaron 4 lugares".
+3. La familia abre su enlace: la invitación la saluda por su nombre y en **Confirmar** dice "les reservaron 4 lugares".
 4. Confirma 3. El servidor revisa que sean 4 o menos y que no haya vencido la fecha. Aparece su QR.
 5. El anfitrión ve: 4 asignados, 3 confirmados, 1 lugar libre que puede reasignar.
 6. En la entrada se escanea el QR y se registra cuántos llegaron, aunque lleguen en grupos.
