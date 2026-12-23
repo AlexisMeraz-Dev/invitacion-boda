@@ -5,8 +5,8 @@
 
 const TABLAS = [
   `CREATE TABLE IF NOT EXISTS eventos (
-    id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, limite TEXT NOT NULL, tope INTEGER NOT NULL,
-    clave_hash TEXT NOT NULL UNIQUE, sitio TEXT NOT NULL DEFAULT '', creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+    id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, fecha TEXT NOT NULL, limite TEXT NOT NULL, tope INTEGER NOT NULL,
+    clave_hash TEXT NOT NULL UNIQUE, sitio TEXT NOT NULL DEFAULT '', borrado TEXT, creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
   `CREATE TABLE IF NOT EXISTS familias (
     id INTEGER PRIMARY KEY, evento_id INTEGER NOT NULL REFERENCES eventos(id), codigo TEXT NOT NULL UNIQUE,
     nombre TEXT NOT NULL, telefono TEXT NOT NULL DEFAULT '', pases INTEGER NOT NULL CHECK (pases BETWEEN 1 AND 20),
@@ -27,6 +27,15 @@ const entero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const texto = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const HOY = "date('now','-6 hours')"; // día en el centro de México
 
+const DIAS = 30; // después de la boda se borran nombres, teléfonos y respuestas de los invitados
+
+// Pages no tiene tareas programadas: esto corre en cada consulta, antes de responder. Las dos órdenes van juntas o ninguna.
+const limpiar = db => db.batch([
+  db.prepare(`UPDATE eventos SET borrado = ${HOY} WHERE borrado IS NULL AND fecha < date('now','-6 hours','-${DIAS} days')`),
+  db.prepare('DELETE FROM familias WHERE evento_id IN (SELECT id FROM eventos WHERE borrado IS NOT NULL)'),
+]);
+const esFecha = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+
 export async function onRequest({ request, env, params }) {
   if (!env.DB) return falla('sin_base', 503);
   const [zona, id, extra] = [].concat(params.ruta || []), metodo = request.method;
@@ -38,10 +47,11 @@ export async function onRequest({ request, env, params }) {
   let clave = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
   try { clave = decodeURIComponent(clave); } catch { return falla('sin_permiso', 401); }
   try {
+    if (zona !== 'eventos') await limpiar(env.DB); // el estudio lo hace después de crear las tablas
     if (zona === 'invitacion' && id && !extra) return await invitado(env.DB, metodo, id, cuerpo);
     if (zona === 'eventos') return await estudio(env, metodo, clave, id, extra, cuerpo);
     if (zona === 'familias' && !extra) {
-      const ev = clave && await env.DB.prepare('SELECT id, nombre, limite, tope, sitio FROM eventos WHERE clave_hash = ?').bind(await hash(clave)).first();
+      const ev = clave && await env.DB.prepare(`SELECT id, nombre, fecha, limite, tope, sitio, borrado, date(fecha, '+${DIAS + 1} days') AS borra FROM eventos WHERE clave_hash = ?`).bind(await hash(clave)).first();
       if (!ev) return falla('sin_permiso', 401);
       return await anfitrion(env.DB, metodo, ev, Number(id), cuerpo);
     }
@@ -76,38 +86,48 @@ async function estudio(env, metodo, clave, id, extra, c) {
   if (await hash(clave) !== await hash(env.ADMIN_CLAVE)) return falla('sin_permiso', 401);
   const db = env.DB;
   await db.batch(TABLAS.map(t => db.prepare(t)));
+  await limpiar(db);
   if (metodo === 'GET' && !id) return eventos(db);
   if (metodo === 'POST' && id && extra === 'enlace') { // enlace nuevo: el anterior deja de abrir el panel
     const nueva = azar(28), r = await db.prepare('UPDATE eventos SET clave_hash = ? WHERE id = ?').bind(await hash(nueva), Number(id)).run();
     return r.meta.changes ? json({ clave: nueva }) : falla('no_existe', 404);
   }
+  if (metodo === 'DELETE' && id && extra === 'invitados') { // antes de los 30 días, si el cliente lo pide; nunca antes de la boda
+    const [r] = await db.batch([db.prepare(`UPDATE eventos SET borrado = ${HOY} WHERE id = ? AND borrado IS NULL AND fecha < ${HOY}`).bind(Number(id)),
+      db.prepare('DELETE FROM familias WHERE evento_id IN (SELECT id FROM eventos WHERE id = ? AND borrado IS NOT NULL)').bind(Number(id))]);
+    return r.meta.changes ? eventos(db) : falla('aun_no', 409);
+  }
   if (extra || !(metodo === 'POST' && !id || metodo === 'PATCH' && id)) return falla('no_existe', 404);
   const nombre = texto(c.nombre, 80), sitio = c.sitio ?? ''; // sitio = carpeta de la boda
   if (typeof sitio !== 'string' || !/^[a-z0-9-]{0,40}$/.test(sitio)) return falla('datos_invalidos');
-  if (!nombre || !/^\d{4}-\d{2}-\d{2}$/.test(c.limite) || isNaN(Date.parse(c.limite)) || !entero(c.tope, 1, 2000)) return falla('datos_invalidos');
+  if (!nombre || !esFecha(c.fecha) || !esFecha(c.limite) || c.limite >= c.fecha || !entero(c.tope, 1, 2000)) return falla('datos_invalidos');
   if (metodo === 'PATCH') { // el total no puede quedar por debajo de los pases ya asignados
-    const r = await db.prepare(`UPDATE eventos SET nombre = ?1, limite = ?2, tope = ?3
-      WHERE id = ?4 AND (SELECT COALESCE(SUM(pases), 0) FROM familias WHERE evento_id = ?4) <= ?3`).bind(nombre, c.limite, c.tope, Number(id)).run();
+    // Una fecha de boda ya pasada solo se acepta si no cambió: así un error al escribirla no borra la lista
+    const r = await db.prepare(`UPDATE eventos SET nombre = ?1, limite = ?2, tope = ?3, fecha = ?5
+      WHERE id = ?4 AND borrado IS NULL AND (?5 = fecha OR ?5 >= ${HOY}) AND (SELECT COALESCE(SUM(pases), 0) FROM familias WHERE evento_id = ?4) <= ?3`).bind(nombre, c.limite, c.tope, Number(id), c.fecha).run();
     if (r.meta.changes) return eventos(db);
-    return await db.prepare('SELECT 1 FROM eventos WHERE id = ?').bind(Number(id)).first() ? falla('tope_bajo', 409) : falla('no_existe', 404);
+    const e = await db.prepare(`SELECT borrado, (?2 = fecha OR ?2 >= ${HOY}) AS vale FROM eventos WHERE id = ?1`).bind(Number(id), c.fecha).first();
+    return !e ? falla('no_existe', 404) : falla(e.borrado ? 'cerrado' : e.vale ? 'tope_bajo' : 'fecha_pasada', 409);
   }
+  if (!await db.prepare(`SELECT 1 WHERE ? >= ${HOY}`).bind(c.fecha).first()) return falla('fecha_pasada', 409);
   const nueva = azar(28);
-  const r = await db.prepare(`INSERT INTO eventos (nombre, limite, tope, clave_hash, sitio)
-    SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?5 = '' OR NOT EXISTS (SELECT 1 FROM eventos WHERE sitio = ?5)`).bind(nombre, c.limite, c.tope, await hash(nueva), sitio).run();
+  const r = await db.prepare(`INSERT INTO eventos (nombre, limite, tope, clave_hash, sitio, fecha)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE ?5 = '' OR NOT EXISTS (SELECT 1 FROM eventos WHERE sitio = ?5)`).bind(nombre, c.limite, c.tope, await hash(nueva), sitio, c.fecha).run();
   if (!r.meta.changes) return falla('sitio_ocupado', 409);
   return json({ clave: nueva }, 201); // solo se muestra esta vez
 }
 
 // Solo números por evento: el estudio no ve nombres ni teléfonos de invitados
-const eventos = async db => json({ eventos: (await db.prepare(`SELECT e.id, e.nombre, e.limite, e.tope, e.sitio, COUNT(f.id) AS familias,
+const eventos = async db => json({ eventos: (await db.prepare(`SELECT e.id, e.nombre, e.fecha, e.borrado, e.fecha < ${HOY} AS paso, date(e.fecha, '+${DIAS + 1} days') AS borra, e.limite, e.tope, e.sitio, COUNT(f.id) AS familias,
   COALESCE(SUM(f.pases), 0) AS asignados, COALESCE(SUM(f.asistiran), 0) AS confirmados, COALESCE(SUM(CASE WHEN f.asistiran IS NULL THEN f.pases END), 0) AS pendientes
-  FROM eventos e LEFT JOIN familias f ON f.evento_id = e.id GROUP BY e.id ORDER BY e.limite DESC, e.id DESC`).all()).results });
+  FROM eventos e LEFT JOIN familias f ON f.evento_id = e.id GROUP BY e.id ORDER BY e.fecha DESC, e.id DESC`).all()).results });
 
 // ---------- Anfitrión ----------
 async function anfitrion(db, metodo, ev, id, c) {
-  const lista = async (status = 200) => json({ evento: { nombre: ev.nombre, limite: ev.limite, tope: ev.tope, sitio: ev.sitio },
+  const lista = async (status = 200) => json({ evento: { nombre: ev.nombre, limite: ev.limite, tope: ev.tope, sitio: ev.sitio, borra: ev.borra, borrado: ev.borrado },
     familias: (await db.prepare('SELECT id, codigo, nombre, telefono, pases, asistiran FROM familias WHERE evento_id = ? ORDER BY nombre COLLATE NOCASE').bind(ev.id).all()).results }, status);
   if (metodo === 'GET') return lista();
+  if (ev.borrado) return falla('cerrado', 409);
   if (metodo === 'DELETE') {
     const r = await db.prepare('DELETE FROM familias WHERE id = ? AND evento_id = ?').bind(id, ev.id).run();
     return r.meta.changes ? lista() : falla('no_existe', 404);

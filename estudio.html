@@ -63,14 +63,14 @@ button:disabled{opacity:.4;cursor:default}
 <script>
 {
 const $ = i => document.getElementById(i), DEMO = location.hash === '#demo';
-const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'La clave no es correcta.', datos_invalidos: 'Revisa los datos.', tope_bajo: 'Ya hay más pases asignados que ese total. Los novios deben bajar pases primero.', no_existe: 'Esa boda ya no existe.', error: 'No se pudo completar. Revisa tu conexión.' };
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'La clave no es correcta.', datos_invalidos: 'Revisa los datos. El último día para confirmar debe ser antes de la boda.', fecha_pasada: 'Esa fecha de boda ya pasó.', cerrado: 'Los datos de esta boda ya se borraron.', aun_no: 'Solo se puede borrar después de la boda.', tope_bajo: 'Ya hay más pases asignados que ese total. Los novios deben bajar pases primero.', no_existe: 'Esa boda ya no existe.', error: 'No se pudo completar. Revisa tu conexión.' };
 let clave = '', bodas = [], reloj, ocupado = false;
 const enlaces = {}, abiertas = new Set(); // enlaces nuevos: solo se ven mientras la página está abierta
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 6000); };
 const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 const fecha = s => new Date(s + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 
-const caja = [{ id: 1, nombre: 'Boda de Renata y Emilio', limite: '2027-09-16', tope: 120, sitio: 'renata-y-emilio', familias: 31, asignados: 104, confirmados: 67, pendientes: 29 }, { id: 2, nombre: 'Boda de Lucía y Mateo', limite: '2027-05-02', tope: 80, sitio: 'lucia-y-mateo', familias: 0, asignados: 0, confirmados: 0, pendientes: 0 }];
+const caja = [{ id: 1, nombre: 'Boda de Renata y Emilio', fecha: '2027-10-16', borra: '2027-11-16', limite: '2027-09-16', tope: 120, sitio: 'renata-y-emilio', familias: 31, asignados: 104, confirmados: 67, pendientes: 29 }, { id: 2, nombre: 'Boda de Lucía y Mateo', fecha: '2027-06-05', borra: '2027-07-06', limite: '2027-05-02', tope: 80, sitio: 'lucia-y-mateo', familias: 0, asignados: 0, confirmados: 0, pendientes: 0 }];
 const demo = (m, ruta, c) => {
   const b = caja.find(x => x.id === parseInt(ruta));
   if (ruta.endsWith('/enlace')) return { clave: 'ejemplo-de-enlace-nuevo' };
@@ -98,11 +98,11 @@ function pintar() {
   $('sub').textContent = bodas.length ? `${bodas.length} ${bodas.length === 1 ? 'boda' : 'bodas'}` : 'Aún no hay bodas.';
   $('lista').replaceChildren(...bodas.map(b => {
     const form = el('form', { hidden: !abiertas.has(b.id) },
-      campo('Nombre', { name: 'nombre', value: b.nombre, maxLength: 80 }), campo('Último día para confirmar', { name: 'limite', type: 'date', value: b.limite }),
+      campo('Nombre', { name: 'nombre', value: b.nombre, maxLength: 80 }), campo('Fecha de la boda', { name: 'fecha', type: 'date', value: b.fecha }), campo('Último día para confirmar', { name: 'limite', type: 'date', value: b.limite }),
       campo('Lugares en total', { name: 'tope', type: 'number', min: 1, max: 2000, inputMode: 'numeric', value: b.tope }), el('button', { className: 'si', textContent: 'Guardar cambios' }));
     form.onsubmit = async e => {
       e.preventDefault(); const f = new FormData(form);
-      if (await hacer('PATCH', String(b.id), { nombre: f.get('nombre').trim(), limite: f.get('limite'), tope: +f.get('tope') })) { abiertas.delete(b.id); pintar(); aviso('Cambios guardados.'); }
+      if (await hacer('PATCH', String(b.id), { nombre: f.get('nombre').trim(), fecha: f.get('fecha'), limite: f.get('limite'), tope: +f.get('tope') })) { abiertas.delete(b.id); pintar(); aviso('Cambios guardados.'); }
     };
     const cambiar = el('button', { type: 'button', textContent: 'Cambiar fecha o lugares', onclick: () => { form.hidden = !form.hidden; form.hidden ? abiertas.delete(b.id) : abiertas.add(b.id); } });
     const enlace = el('button', { type: 'button', textContent: 'Dar enlace nuevo', onclick: async () => {
@@ -110,9 +110,12 @@ function pintar() {
       const d = await hacer('POST', b.id + '/enlace'); if (d) { enlaces[b.id] = new URL(`${b.sitio ? '/' + b.sitio : ''}/anfitrion.html#${d.clave}`, DEMO ? 'https://tusitio.com' : location.origin).href; pintar(); }
     } });
     const nuevo = enlaces[b.id] && el('div', { className: 'nuevo' }, 'Enlace nuevo del panel. Cópialo ahora: no se vuelve a mostrar.', el('input', { readOnly: true, value: enlaces[b.id], ariaLabel: 'Enlace nuevo del panel' }), el('button', { type: 'button', className: 'si', textContent: 'Copiar enlace', onclick: () => copiar(enlaces[b.id]) }));
-    return el('article', { className: 'fam' }, el('h3', { textContent: b.nombre }), el('p', { style: 'margin:0', textContent: `Confirmar hasta el ${fecha(b.limite)}. ${b.familias} ${b.familias === 1 ? 'familia' : 'familias'}, ${b.tope} lugares en total.` }),
-      el('div', { className: 'nums', style: 'margin:0' }, num(b.asignados, 'asignados'), num(b.confirmados, 'confirmados'), num(b.pendientes, 'sin responder'), num(b.tope - b.asignados, 'libres')),
-      el('div', { className: 'acc' }, cambiar, enlace), ...(nuevo ? [nuevo] : []), form);
+    const borrar = el('button', { type: 'button', className: 'quitar', textContent: 'Borrar invitados ya', onclick: async () => {
+      if (confirm(`${b.nombre}: se borrarán nombres, teléfonos y respuestas de sus invitados. No se puede deshacer. ¿Continuar?`) && await hacer('DELETE', b.id + '/invitados')) { pintar(); aviso('Datos borrados.'); }
+    } });
+    return el('article', { className: 'fam' }, el('h3', { textContent: b.nombre }), el('p', { style: 'margin:0', textContent: b.borrado ? `Boda del ${fecha(b.fecha)}. Los datos de sus invitados se borraron el ${fecha(b.borrado)}.` : `Boda: ${fecha(b.fecha)}. Confirmar hasta el ${fecha(b.limite)}. Los invitados se borran a partir del ${fecha(b.borra)}. ${b.familias} ${b.familias === 1 ? 'familia' : 'familias'}, ${b.tope} lugares en total.` }),
+      ...(b.borrado ? [] : [el('div', { className: 'nums', style: 'margin:0' }, num(b.asignados, 'asignados'), num(b.confirmados, 'confirmados'), num(b.pendientes, 'sin responder'), num(b.tope - b.asignados, 'libres')),
+      el('div', { className: 'acc' }, cambiar, enlace, ...(b.paso ? [borrar] : [])), ...(nuevo ? [nuevo] : []), form]));
   }));
 }
 $('entrar').onsubmit = async e => { e.preventDefault(); clave = $('clave').value; if (await hacer('GET')) { $('clave').value = ''; pintar(); } };

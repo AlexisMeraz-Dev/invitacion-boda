@@ -1,6 +1,8 @@
 # Sistema de entrega
 
-Estado: la base, la zona del estudio y los estilos (pasos 1 a 3 del orden de trabajo) están construidos. Lo demás es propuesta.
+Estado: construido y ensayado con una boda ficticia (pasos 1 a 4 del orden de trabajo). Falta activarlo en Cloudflare.
+
+Los mensajes para cada etapa están en [clientes/MENSAJES.md](clientes/MENSAJES.md). Lo demás es propuesta.
 
 ## Regla central
 
@@ -25,7 +27,7 @@ Los datos se aprueban antes de armar la invitación y el funcionamiento lo prueb
 | 4 | Revisión de diseño 1 | El cliente manda todos sus cambios en un solo mensaje |
 | 5 | Revisión de diseño 2 | El cliente responde "diseño aprobado" |
 | 6 | Entrega | Está liquidado y tiene su invitación y su panel |
-| 7 | Cierre | 30 días después del evento se borran los datos de invitados |
+| 7 | Cierre | Pasados 30 días de la boda, los datos de invitados se borran solos y tú borras la carpeta de la boda |
 
 No se pasa de etapa sin lo de la columna derecha.
 
@@ -57,6 +59,7 @@ No se pasa de etapa sin lo de la columna derecha.
 
 ## Lista de control del estudio
 
+- [ ] El evento está creado y hay una "Familia de prueba": con su enlace revisa el cliente
 - [ ] La demostración está apagada y no queda ningún dato de ejemplo ni espacio pendiente
 - [ ] Fecha igual en tarjeta, cuenta regresiva y vista previa de WhatsApp
 - [ ] Los dos mapas abren en el lugar correcto
@@ -70,7 +73,7 @@ No se pasa de etapa sin lo de la columna derecha.
 
 1. El enlace de su invitación
 2. El enlace privado de su panel
-3. Una guía de una página: agregar familias, asignar pases, enviar y leer respuestas
+3. La guía de uso, que está dentro del panel
 
 ## Qué falta para poder cumplirlo
 
@@ -94,6 +97,14 @@ Los puntos 1 a 8 y 10 ya están resueltos; se conservan como referencia de lo qu
 1. **Base (lista):** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
 2. **Estudio (listo):** puntos 6 y 7.
 3. **Estilos (listo):** punto 8.
-4. **Ensayo:** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
+4. **Ensayo (hecho):** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
 
 El punto 9 y activar Cloudflare se hacen antes del primer cliente real.
+
+## Borrado de datos
+
+- A partir del día 31 después de la boda se borran nombres, teléfonos y respuestas de los invitados. Ocurre la primera vez que alguien usa el sistema, no a una hora fija.
+- El panel avisa a los novios la fecha y les deja descargar su lista. En la zona del estudio se puede borrar antes, pero nunca antes de la boda.
+- No se acepta mover la boda a una fecha pasada, para que un error al escribir no borre una lista vigente.
+- La carpeta de la boda (nombres, padres, foto) la borras tú; al publicar, un aviso te lo recuerda. Queda en el historial del repositorio, por eso debe ser privado.
+- Cloudflare guarda copias de recuperación de la base durante algunos días más.

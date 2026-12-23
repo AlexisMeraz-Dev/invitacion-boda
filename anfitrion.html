@@ -39,6 +39,7 @@ button:disabled{opacity:.4;cursor:default}
 .fam h3{margin:0;font-size:21px;line-height:1.15;overflow-wrap:anywhere;flex:1 1 170px}
 .acc{display:flex;flex-wrap:wrap;gap:8px}.acc .si{flex:1 1 170px}
 .quitar{border-color:transparent;text-decoration:underline;padding:6px 8px}
+summary{cursor:pointer;padding:12px 0;color:var(--vino)}ol{margin:0;padding-left:22px}li{margin-bottom:8px}
 #aviso{position:sticky;bottom:12px;z-index:5;background:#33241f;color:#fff;border-radius:8px;padding:12px 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -52,6 +53,14 @@ button:disabled{opacity:.4;cursor:default}
       <div class="nums"><div><b id="nA"></b><span>asignados</span></div><div><b id="nC"></b><span>confirmados</span></div><div><b id="nP"></b><span>sin responder</span></div><div><b id="nL"></b><span>libres</span></div></div>
       <div class="barra" aria-hidden="true"><i id="bC"></i><i id="bP"></i></div>
       <p id="nota"></p>
+      <p id="borra"></p>
+      <details><summary>Cómo usar este panel</summary><ol>
+        <li>Agrega a cada familia con el nombre que verá en su invitación y cuántos pases le das.</li>
+        <li>Toca <b>Enviar por WhatsApp</b>. Cada familia tiene su propio enlace: no lo mandes a un grupo ni a otra familia.</li>
+        <li>Cuando confirmen, aquí verás cuántos van. Ellos no pueden pasarse de sus pases.</li>
+        <li>Si alguien te avisa por teléfono, cambia tú su respuesta en la lista.</li>
+        <li>No compartas el enlace de este panel. Si lo pierdes, pide uno nuevo a quien hizo tu invitación.</li>
+      </ol></details>
     </div>
   </section>
 
@@ -60,6 +69,7 @@ button:disabled{opacity:.4;cursor:default}
     <form id="fNuevo">
       <label>Clave del estudio<input id="eClave" type="password" autocomplete="off" required></label>
       <label>Nombre del evento<input id="eNombre" maxlength="80" placeholder="Boda de Renata y Emilio" required></label>
+      <label>Fecha de la boda<input id="eFecha" type="date" required></label>
       <label>Último día para confirmar<input id="eLimite" type="date" required></label>
       <label>Lugares en total<input id="eTope" type="number" min="1" max="2000" inputmode="numeric" required></label>
       <button class="si">Crear evento</button>
@@ -88,12 +98,12 @@ button:disabled{opacity:.4;cursor:default}
 {
 const SITIO = '', EVENTO = null; // los llena herramientas/armar.mjs
 const $ = i => document.getElementById(i), clave = location.hash.slice(1), DEMO = clave === 'demo';
-const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', sitio_ocupado: 'Esta boda ya tiene un evento creado.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', fecha_pasada: 'Esa fecha de boda ya pasó.', cerrado: 'Los datos de esta boda ya se borraron.', sitio_ocupado: 'Esta boda ya tiene un evento creado.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
 let ev, fams = [], reloj;
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 5000); };
 
 // Ejemplo sin servidor, con las mismas reglas
-const caja = { evento: { nombre: 'Boda de Renata y Emilio (ejemplo)', limite: '2027-09-16', tope: 40 }, familias: [
+const caja = { evento: { nombre: 'Boda de Renata y Emilio (ejemplo)', limite: '2027-09-16', tope: 40, borra: '2027-11-16' }, familias: [
   { id: 1, codigo: 'ejemplo1', nombre: 'Familia Ríos Montoya', telefono: '', pases: 4, asistiran: 3 }, { id: 2, codigo: 'ejemplo2', nombre: 'Tía Lupita y Don Ernesto', telefono: '', pases: 2, asistiran: null },
   { id: 3, codigo: 'ejemplo3', nombre: 'Familia Salgado', telefono: '', pases: 5, asistiran: 5 }, { id: 4, codigo: 'ejemplo4', nombre: 'Mariana Torres', telefono: '', pases: 1, asistiran: 0 }] };
 const demo = (m, id, c) => {
@@ -130,7 +140,9 @@ function pintar() {
   $('nA').textContent = A; $('nC').textContent = C; $('nP').textContent = P; $('nL').textContent = ev.tope - A;
   $('bC').style.width = C / ev.tope * 100 + '%'; $('bP').style.width = P / ev.tope * 100 + '%';
   $('nota').textContent = `${ev.tope} lugares en total.` + (sobran > 0 ? ` ${sobran} de los asignados no se usarán: baja los pases de esas familias para dárselos a alguien más.` : '');
-  $('resumen').hidden = $('agregar').hidden = $('filtros').hidden = false;
+  $('resumen').hidden = $('filtros').hidden = false; $('agregar').hidden = !!ev.borrado;
+  const dia = s => new Date(s + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('borra').textContent = ev.borrado ? 'La lista de invitados se borró para proteger sus datos.' : `Por privacidad, la lista se borra a partir del ${dia(ev.borra)}. Descárgala antes si quieres conservarla.`;
   const v = $('ver').value;
   $('lista').replaceChildren(...fams.filter(f => !v || (v === 'p' ? f.asistiran === null : v === 'n' ? f.asistiran === 0 : f.asistiran > 0)).map(f => {
     const guardar = c => hacer('PATCH', f.id, { nombre: f.nombre, telefono: f.telefono, pases: f.pases, asistiran: f.asistiran, ...c });
@@ -171,7 +183,7 @@ $('csv').onclick = () => {
 $('fNuevo').onsubmit = async e => {
   e.preventDefault();
   try {
-    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent($('eClave').value), 'Content-Type': 'application/json' }, body: JSON.stringify({ sitio: SITIO, nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
+    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent($('eClave').value), 'Content-Type': 'application/json' }, body: JSON.stringify({ sitio: SITIO, nombre: $('eNombre').value, fecha: $('eFecha').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
     if (!r.ok) return aviso(MSJ[d.error] || MSJ.error);
     $('eLink').value = location.href.split('#')[0] + '#' + d.clave; $('fNuevo').hidden = true; $('creado').hidden = false;
   } catch { aviso(MSJ.error); }
@@ -179,7 +191,7 @@ $('fNuevo').onsubmit = async e => {
 $('eCopiar').onclick = () => copiar($('eLink').value);
 addEventListener('hashchange', () => location.reload());
 
-if (clave === 'nuevo') { $('sub').textContent = 'Solo para el estudio.'; $('nuevo').hidden = false; if (EVENTO) { $('eNombre').value = EVENTO.nombre; $('eLimite').value = EVENTO.limite; $('eTope').value = EVENTO.tope; } }
+if (clave === 'nuevo') { $('sub').textContent = 'Solo para el estudio.'; $('nuevo').hidden = false; if (EVENTO) { $('eNombre').value = EVENTO.nombre; $('eFecha').value = EVENTO.fecha; $('eLimite').value = EVENTO.limite; $('eTope').value = EVENTO.tope; } }
 else if (!clave) $('sub').textContent = 'Abre este panel con el enlace privado que te dieron.';
 else hacer('GET').then(ok => { if (!ok) $('sub').textContent = $('aviso').textContent; });
 // Trae las respuestas nuevas al volver a la pantalla

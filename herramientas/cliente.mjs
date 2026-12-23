@@ -61,8 +61,8 @@ export function leer(base, sitio) {
     fechaLimite: `${l.d} de ${l.mes}`, telefono: '', foto: '', musica: { canon: '../musica.mp3', propia: 'musica.mp3', ninguna: '' }[musica],
   });
   return {
-    mal, dir, datos, foto, estilo, encuadre, musica, fechaLarga: `${f.d} de ${f.mes} de ${f.a}`,
-    evento: { nombre: `Boda de ${d.novia} ${y(d.novio)} ${d.novio}`.slice(0, 80), limite: d.confirmarAntes, tope: d.lugares },
+    mal, dir, datos, foto, dia: d.fecha, estilo, encuadre, musica, fechaLarga: `${f.d} de ${f.mes} de ${f.a}`,
+    evento: { nombre: `Boda de ${d.novia} ${y(d.novio)} ${d.novio}`.slice(0, 80), fecha: d.fecha, limite: d.confirmarAntes, tope: d.lugares },
     // Cambia si cambia algo que sale en la foto o en la imagen de WhatsApp
     huella: createHash('sha256').update(readFileSync(foto)).update(JSON.stringify(['v2', d.novia, d.novio, d.fecha, estilo])).digest('hex').slice(0, 16),
   };

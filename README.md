@@ -12,7 +12,7 @@ Cada boda es una carpeta con sus datos, su foto y su canción; no se toca códig
 
 `musica.mp3` es el Canon de Pachelbel (dominio público) en una versión sintetizada para este proyecto.
 
-Pruebas: `node --test herramientas/armar.test.mjs`
+Pruebas: `node --test herramientas/*.test.mjs`
 
 ## Pases
 

@@ -47,5 +47,20 @@ try {
   writeFileSync(join(listo, 'foto.webp'), Buffer.from(foto.datos, 'base64'));
   writeFileSync(join(listo, 'vista-previa.jpg'), vista);
   writeFileSync(join(listo, 'huella.txt'), c.huella + '\n');
-  console.log(`Listo: ${sitio}\n  ${c.evento.nombre}, ${c.fechaLarga}, ${c.datos.horaCeremonia}\n  Confirmar hasta el ${c.datos.fechaLimite}, ${c.evento.tope} lugares`);
+  const v = c.datos, si = (t, x) => x ? `${t}: ${x}\n` : '', pareja = (a, b) => [a, b].filter(Boolean).join(' y ');
+  writeFileSync(join(listo, 'resumen.txt'), `Hola. Estos son los datos de su invitación. Revísenlos con calma, porque con ellos la armamos:
+
+Nombres: ${v.novia} y ${v.novio}
+${si('Padres de ' + v.novia, pareja(v.padreNovia, v.madreNovia))}${si('Padres de ' + v.novio, pareja(v.padreNovio, v.madreNovio))}Fecha: ${c.fechaLarga}
+Ceremonia: ${v.lugarCeremonia}, ${v.horaCeremonia}
+${v.mapaCeremonia}
+Recepción: ${v.lugarRecepcion}, ${v.horaRecepcion}
+${v.mapaRecepcion}
+Ciudad: ${v.ciudad}
+${si('Velación', v.padVelacion)}${si('Anillos', v.padAnillos)}${si('Arras', v.padArras)}${si('Lazo', v.padLazo)}${si('Vestimenta', [v.vestimenta, v.vestimentaNota].filter(Boolean).join('. '))}${si('Regalos', [v.regalos, v.regalosNota, v.regalosLink].filter(Boolean).join('. '))}Confirmar a más tardar: ${v.fechaLimite}
+Lugares en total: ${c.evento.tope}
+
+Si todo está bien, respondan "datos correctos". Lo que no aparece aquí no saldrá en la invitación.
+`);
+  console.log(`Listo: ${sitio}\n  ${c.evento.nombre}, ${c.fechaLarga}, ${c.datos.horaCeremonia}\n  Resumen para el cliente: listo/resumen.txt\n  Confirmar hasta el ${c.datos.fechaLimite}, ${c.evento.tope} lugares`);
 } catch (e) { console.error(e.message); process.exitCode = 1; } finally { await b.close(); }

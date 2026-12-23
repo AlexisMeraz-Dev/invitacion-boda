@@ -1,7 +1,7 @@
 # Arquitectura de los pases
 
 **Construido:** base de datos, confirmación del invitado con límite y panel del anfitrión (`functions/api/`, `anfitrion.html`). Probado en local; falta activarlo en Cloudflare.
-**Pendiente:** QR, escáner de entrada, historial de cambios y borrado automático a los 30 días. Lo que abajo se refiere a la entrada es propuesta.
+**Pendiente:** QR, escáner de entrada e historial de cambios. Lo que abajo se refiere a la entrada es propuesta.
 ## Regla central
 
 **El anfitrión asigna los pases. El invitado solo responde.**
@@ -38,7 +38,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 
 | Tabla | Campos |
 |---|---|
-| `eventos` | id, nombre, limite, tope, sitio (carpeta de la boda), clave_hash (la clave no se guarda), creado |
+| `eventos` | id, nombre, fecha, limite, tope, sitio (carpeta de la boda), clave_hash (la clave no se guarda), borrado, creado |
 | `familias` | id, evento_id, codigo, nombre, telefono, pases, asistiran (vacío = sin responder, 0 = no asiste), respondio |
 | `entradas` (pendiente) | id (lo genera el escáner), familia_id, personas, hora, dispositivo, anulada |
 | `cambios` (pendiente) | familia_id, quién, qué cambió, hora |
@@ -54,6 +54,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 | `POST /api/invitacion/:codigo` | Invitado | `{asistiran}`, de 0 a sus pases |
 | `POST /api/eventos` | Estudio | Crea el evento y devuelve la clave del anfitrión |
 | `GET /api/eventos`, `PATCH /api/eventos/:id` | Estudio | Lista con conteos, sin nombres de invitados; cambia nombre, fecha límite y total |
+| `DELETE /api/eventos/:id/invitados` | Estudio | Borra los datos de invitados; solo después de la boda |
 | `POST /api/eventos/:id/enlace` | Estudio | Clave nueva para el anfitrión; la anterior deja de servir |
 | `GET, POST, PATCH, DELETE /api/familias` | Anfitrión | Lista, pases y cambios |
 | `POST /api/entrada/buscar` (pendiente) | Entrada | Familia y lugares restantes |

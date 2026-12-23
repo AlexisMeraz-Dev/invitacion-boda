@@ -44,7 +44,7 @@ for (const estilo of Object.keys(ESTILOS).filter(e => e !== 'cafe')) {
   ]));
 }
 
-for (const { sitio, dir, datos, estilo, encuadre, musica, fechaLarga, evento } of bodas) {
+for (const { sitio, dir, datos, estilo, encuadre, musica, fechaLarga, evento, dia } of bodas) {
   const sale = join(dist, sitio), titulo = html(`${datos.novia} & ${datos.novio} · Nuestra boda`), desc = `${fechaLarga}. Toca para abrir tu invitación.`;
   mkdirSync(sale, { recursive: true });
   writeFileSync(join(sale, 'index.html'), cambiar(rutas(vestir(plantilla, estilo)), [
@@ -61,5 +61,6 @@ for (const { sitio, dir, datos, estilo, encuadre, musica, fechaLarga, evento } o
   for (const f of ['foto.webp', 'vista-previa.jpg']) copyFileSync(join(dir, 'listo', f), join(sale, f));
   if (musica === 'propia') copyFileSync(join(dir, 'musica.mp3'), join(sale, 'musica.mp3'));
   console.log(`  ${url}/${sitio}/`);
+  if (Date.now() - Date.parse(dia) > 30 * 864e5) console.warn(`  Aviso: la boda ${sitio} fue hace más de 30 días. Borra su carpeta para quitar sus nombres y su foto.`);
 }
 console.log(`Bodas armadas: ${bodas.length}`);
