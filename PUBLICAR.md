@@ -2,6 +2,15 @@
 
 El código ya está preparado. Estos pasos se hacen una sola vez, con tu cuenta. Los nombres de los botones pueden variar un poco.
 
+## Estado actual
+
+Publicado el 22 de diciembre de 2026 en https://invitacion-boda-8cn.pages.dev por **subida directa**, no conectado a GitHub. Ya tiene la base `pases` (variable `DB`) y el secreto `ADMIN_CLAVE`.
+
+- Subir cambios a GitHub **no** actualiza este sitio: hay que volver a publicar.
+- Para publicar: `SITIO_URL=https://invitacion-boda-8cn.pages.dev sh publicar.sh` y después `npx wrangler pages deploy dist --project-name invitacion-boda --branch main`. Necesita una llave con `Cloudflare Pages: Edit` y el identificador de la cuenta (`CLOUDFLARE_ACCOUNT_ID`).
+- `publicar.sh` arma solo las bodas que estén en `clientes/`. Una boda que falte ahí desaparece del sitio al publicar.
+- Las secciones 1 a 3 y 6 sirven solo si algún día se rehace el proyecto. Un proyecto de subida directa no se puede cambiar después a conexión con GitHub.
+
 ## 1. Crear la cuenta
 
 1. Entra a https://dash.cloudflare.com/sign-up y regístrate con tu correo. El plan gratis es suficiente.
