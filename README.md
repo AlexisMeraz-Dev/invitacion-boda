@@ -1,6 +1,6 @@
 # Invitación de boda digital (demo)
 
-Invitación web pensada para celular: se abre tocando un sello de lacre, puede llevar música de fondo y, al deslizar, la tarjeta sale sola de un sobre con forro de acuarela. Todo cabe en unas tres pantallas: portada, tarjeta con lo esencial y detalles. Padrinos, vestimenta, regalos, itinerario, ubicación, calendario y confirmación por WhatsApp se abren en hojas desde abajo; los mosaicos sin datos se ocultan solos.
+Invitación web pensada para celular: se abre tocando un sello de lacre, puede llevar música de fondo y, al deslizar, la tarjeta sale de un sobre con forro de acuarela. Incluye ceremonia y recepción con botones de ubicación, cuenta regresiva, padrinos, vestimenta, mesa de regalos y confirmación de asistencia por WhatsApp.
 
 Los nombres, fechas y lugares son de demostración. Se editan en el bloque `DATOS` al final de `index.html`.
 
