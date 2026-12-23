@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carpetas, leer } from './cliente.mjs';
+import { ESTILOS, vestir } from './estilos.mjs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.env.CLIENTES_DIR || join(raiz, 'clientes'), dist = process.env.DIST_DIR || join(raiz, 'dist'), url = process.argv[2];
@@ -33,10 +34,20 @@ if (malas.length) {
   console.error('\nNo se publicó nada.'); process.exit(1);
 }
 
-for (const { sitio, dir, datos, encuadre, musica, fechaLarga, evento } of bodas) {
+// Una demo por estilo, para que el cliente elija
+for (const estilo of Object.keys(ESTILOS).filter(e => e !== 'cafe')) {
+  const sale = join(dist, `demo-${estilo}`); mkdirSync(sale, { recursive: true });
+  writeFileSync(join(sale, 'index.html'), cambiar(rutas(vestir(plantilla, estilo)), [
+    ['</title>', '</title>\n<meta name="robots" content="noindex">'], ['musica: "musica.mp3"', 'musica: "../musica.mp3"'],
+    [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}/demo-${estilo}/">`],
+    [/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${url}/img/vista-previa.jpg">`],
+  ]));
+}
+
+for (const { sitio, dir, datos, estilo, encuadre, musica, fechaLarga, evento } of bodas) {
   const sale = join(dist, sitio), titulo = html(`${datos.novia} & ${datos.novio} · Nuestra boda`), desc = `${fechaLarga}. Toca para abrir tu invitación.`;
   mkdirSync(sale, { recursive: true });
-  writeFileSync(join(sale, 'index.html'), cambiar(rutas(plantilla), [
+  writeFileSync(join(sale, 'index.html'), cambiar(rutas(vestir(plantilla, estilo)), [
     [/<title>.*?<\/title>/, `<title>${titulo}</title>\n<meta name="robots" content="noindex">`],
     [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`],
     [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${titulo}">`],

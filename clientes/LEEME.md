@@ -17,6 +17,7 @@
 | `horaCeremonia`, `horaRecepcion` | 24 horas: `17:00` |
 | `zonaHoraria` | `America/Mexico_City`, `America/Mazatlan` (Sinaloa, Nayarit, BCS), `America/Hermosillo`, `America/Tijuana`, `America/Cancun` |
 | `mapaCeremonia`, `mapaRecepcion` | Enlace completo de Google Maps |
+| `estilo` | `cafe` (café y dorado), `olivo` (verde olivo y dorado) o `noche` (azul noche y plata). El cliente los ve en `/`, `/demo-olivo/` y `/demo-noche/` |
 | `musica` | `canon`, `propia` (usa `musica.mp3`) o `ninguna` |
 | `fotoEncuadre` | De 0 (muestra la parte de arriba) a 100 (la de abajo) |
 

@@ -1,6 +1,6 @@
 # Sistema de entrega
 
-Estado: la base y la zona del estudio (pasos 1 y 2 del orden de trabajo) están construidas. Lo demás es propuesta.
+Estado: la base, la zona del estudio y los estilos (pasos 1 a 3 del orden de trabajo) están construidos. Lo demás es propuesta.
 
 ## Regla central
 
@@ -74,7 +74,7 @@ No se pasa de etapa sin lo de la columna derecha.
 
 ## Qué falta para poder cumplirlo
 
-Los puntos 1 a 7 y 10 ya están resueltos; se conservan como referencia de lo que cuidan las herramientas.
+Los puntos 1 a 8 y 10 ya están resueltos; se conservan como referencia de lo que cuidan las herramientas.
 
 | # | Problema | Solución | Estado |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Los puntos 1 a 7 y 10 ya están resueltos; se conservan como referencia de lo qu
 | 5 | Si se olvida apagar `demo`, los invitados ven una familia de ejemplo | Las carpetas de clientes nunca son demo | Listo |
 | 6 | La fecha límite y el total de lugares no se pueden cambiar después de crear el evento | Se cambia en `estudio.html` | Listo |
 | 7 | Si el anfitrión pierde su enlace, no se puede recuperar | Se da uno nuevo en `estudio.html` | Listo |
-| 8 | Hay un solo estilo y los colores están en el código | 3 estilos cerrados | Pendiente |
+| 8 | Hay un solo estilo y los colores están en el código | Café, olivo y noche; cada uno con su demo | Listo |
 | 9 | El repositorio es público: los datos de clientes quedarían a la vista | Hacerlo privado antes del primer cliente (Cloudflare Pages lo admite; el enlace de GitHub Pages dejaría de servir en el plan gratis) | Pendiente |
 | 10 | La invitación puede salir en buscadores | Pedir que no se indexe | Listo |
 
@@ -93,7 +93,7 @@ Los puntos 1 a 7 y 10 ya están resueltos; se conservan como referencia de lo qu
 
 1. **Base (lista):** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
 2. **Estudio (listo):** puntos 6 y 7.
-3. **Estilos:** punto 8.
+3. **Estilos (listo):** punto 8.
 4. **Ensayo:** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
 
 El punto 9 y activar Cloudflare se hacen antes del primer cliente real.

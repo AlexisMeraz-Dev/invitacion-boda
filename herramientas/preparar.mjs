@@ -5,6 +5,7 @@ import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { leer } from './cliente.mjs';
+import { ESTILOS, imagen } from './estilos.mjs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..'), base = process.env.CLIENTES_DIR || join(raiz, 'clientes'), sitio = process.argv[2];
 if (!sitio) { console.error('Falta el nombre de la carpeta, ej. node herramientas/preparar.mjs renata-y-emilio'); process.exit(1); }
@@ -14,6 +15,7 @@ if (c.mal.length) { console.error(`${sitio}:\n` + c.mal.map(m => `  - ${m}`).joi
 const { chromium } = createRequire(import.meta.url)('playwright');
 const uri = f => `data:image/${{ '.jpg': 'jpeg', '.jpeg': 'jpeg' }[extname(f)] || extname(f).slice(1)};base64,${readFileSync(f).toString('base64')}`;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const { letra, marco } = ESTILOS[c.estilo].vista;
 const b = await chromium.launch();
 try {
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
@@ -29,10 +31,10 @@ try {
   if (foto.ancho > foto.alto) console.warn('Aviso: la foto es horizontal y se recortará a los lados. Revisa cómo queda.');
 
   await p.setContent(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+SC:wght@600&display=block">
-    <style>body{margin:0;width:1200px;height:630px;background:url(${uri(join(raiz, 'img/terciopelo.webp'))}) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e9cc84}
-    body::after{content:"";position:absolute;inset:22px;border:2px solid #a67c3b}img{width:195px;filter:drop-shadow(0 12px 18px #000a)}
+    <style>body{margin:0;width:1200px;height:630px;background:url(${uri(join(raiz, imagen(c.estilo, 'terciopelo.webp')))}) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:${letra}}
+    body::after{content:"";position:absolute;inset:22px;border:2px solid ${marco}}img{width:195px;filter:drop-shadow(0 12px 18px #000a)}
     #n{font:140px/1.25 "Great Vibes";white-space:nowrap;padding:0 30px}#f{font:600 36px "Cormorant SC";letter-spacing:.12em;margin-top:26px}</style>
-    <img src="${uri(join(raiz, 'img/sello.webp'))}"><div id="n">${esc(c.datos.novia)} &amp; ${esc(c.datos.novio)}</div><div id="f">${c.datos.fecha.toLowerCase().replace(/ [a-z]/, s => s.toUpperCase())}</div>`, { waitUntil: 'load', timeout: 20000 });
+    <img src="${uri(join(raiz, imagen(c.estilo, 'sello.webp')))}"><div id="n">${esc(c.datos.novia)} &amp; ${esc(c.datos.novio)}</div><div id="f">${c.datos.fecha.toLowerCase().replace(/ [a-z]/, s => s.toUpperCase())}</div>`, { waitUntil: 'load', timeout: 20000 });
   const letras = await p.evaluate(async () => {
     const r = await Promise.all([document.fonts.load('140px "Great Vibes"'), document.fonts.load('600 36px "Cormorant SC"')]);
     const n = document.getElementById('n'); let t = 140; while (n.offsetWidth > 1100 && t > 40) n.style.fontSize = --t + 'px';

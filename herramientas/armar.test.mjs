@@ -1,7 +1,7 @@
 // node --test herramientas/armar.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -28,7 +28,7 @@ test('una sola fecha genera todas las demás', () => {
   assert.equal(boda({ horaCeremonia: '12:00' }).c.datos.horaCeremonia, '12:00 p. m.');
 });
 test('no acepta datos malos', () => {
-  for (const m of [{ novia: '' }, { fecha: '2027-02-30' }, { fecha: '16/10/2027' }, { horaCeremonia: '5 pm' }, { mapaCeremonia: 'maps.google.com' }, { regalosLink: 'javascript:alert(1)' }, { confirmarAntes: '2027-10-16' }, { lugares: '80' }, { lugares: 0 }, { zonaHoraria: 'Sinaloa' }, { musica: 'propia' }, { fotoEncuadre: 120 }, { vestimneta: 'Formal' }])
+  for (const m of [{ novia: '' }, { fecha: '2027-02-30' }, { fecha: '16/10/2027' }, { horaCeremonia: '5 pm' }, { mapaCeremonia: 'maps.google.com' }, { regalosLink: 'javascript:alert(1)' }, { confirmarAntes: '2027-10-16' }, { lugares: '80' }, { lugares: 0 }, { zonaHoraria: 'Sinaloa' }, { musica: 'propia' }, { fotoEncuadre: 120 }, { estilo: 'rosa' }, { estilo: 'constructor' }, { vestimneta: 'Formal' }])
     assert.equal(boda(m).c.mal.length, 1, JSON.stringify(m));
   assert.ok(boda({}, 'api').c.mal.length); assert.ok(boda({}, 'Ana_Ivan').c.mal.length);
 });
@@ -38,6 +38,16 @@ test('arma la página sin rastros del ejemplo', () => {
   for (const x of ['Renata', 'Emilio', 'demo: true', 'foto-ejemplo', 'github.io', '</script>$&', '"img/', '(img/']) assert.ok(!p.includes(x), x);
   for (const x of ['https://x.test/ana-e-ivan/vista-previa.jpg', '"demo": false', 'noindex', 'Ana &quot;Nita&quot;']) assert.ok(p.includes(x), x);
   assert.match(readFileSync(join(r.dist, 'ana-e-ivan/anfitrion.html'), 'utf8'), /SITIO = "ana-e-ivan"/);
+});
+test('cada estilo cambia colores e imágenes, y publica su demo', () => {
+  const { base } = boda({ estilo: 'noche' }), r = armar(base); assert.equal(r.status, 0, r.stderr);
+  for (const [f, demo] of [['ana-e-ivan', false], ['demo-noche', true]]) {
+    const p = readFileSync(join(r.dist, f, 'index.html'), 'utf8');
+    for (const x of ['../img/noche/sello.webp', '../img/noche/sobre-frente.webp', '../img/flores.webp', '#2a3a5c']) assert.ok(p.includes(x), x);
+    for (const x of ['#6b4a33', '#c9a24e', '../img/sello.webp']) assert.ok(!p.includes(x), x);
+    assert.equal(p.includes('Renata'), demo);
+    for (const [, img] of p.matchAll(/["'(]\.\.\/(img\/[\w/-]+\.\w+)/g)) assert.ok(existsSync(join(aqui, '..', img)), img);
+  }
 });
 test('no publica si la foto o los nombres cambiaron después de preparar, ni si otra boda está mal', () => {
   const { base, d } = boda(); boda({ ciudad: '' }, 'otra', base);

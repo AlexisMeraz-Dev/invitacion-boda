@@ -2,11 +2,12 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { ESTILOS } from './estilos.mjs';
 
 const OBLIGATORIOS = ['novia', 'novio', 'fecha', 'horaCeremonia', 'horaRecepcion', 'lugarCeremonia', 'mapaCeremonia', 'lugarRecepcion', 'mapaRecepcion', 'ciudad', 'confirmarAntes'];
 const OPCIONALES = ['padreNovia', 'madreNovia', 'padreNovio', 'madreNovio', 'padVelacion', 'padAnillos', 'padArras', 'padLazo', 'vestimenta', 'vestimentaNota', 'regalos', 'regalosNota', 'regalosLink'];
-const OTROS = ['zonaHoraria', 'lugares', 'musica', 'fotoEncuadre'];
-const RESERVADOS = ['img', 'api', 'anfitrion', 'estudio', 'entrada', 'functions'];
+const OTROS = ['zonaHoraria', 'lugares', 'musica', 'fotoEncuadre', 'estilo'];
+const RESERVADOS = ['img', 'api', 'anfitrion', 'estudio', 'entrada', 'functions', 'demo-olivo', 'demo-noche'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const esFecha = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
@@ -45,6 +46,8 @@ export function leer(base, sitio) {
   if (musica === 'propia' && !existsSync(join(dir, 'musica.mp3'))) mal.push('falta el archivo musica.mp3');
   const encuadre = d.fotoEncuadre ?? 40;
   if (typeof encuadre !== 'number' || encuadre < 0 || encuadre > 100) mal.push('"fotoEncuadre" debe ser un número de 0 a 100');
+  const estilo = d.estilo || 'cafe';
+  if (!Object.hasOwn(ESTILOS, estilo)) mal.push(`"estilo" debe ser ${Object.keys(ESTILOS).join(', ')}`);
   const foto = ['foto.jpg', 'foto.jpeg', 'foto.png', 'foto.webp'].map(f => join(dir, f)).find(existsSync);
   if (!foto) mal.push('falta la foto (foto.jpg, foto.png o foto.webp)');
   if (mal.length) return { mal };
@@ -58,9 +61,9 @@ export function leer(base, sitio) {
     fechaLimite: `${l.d} de ${l.mes}`, telefono: '', foto: '', musica: { canon: '../musica.mp3', propia: 'musica.mp3', ninguna: '' }[musica],
   });
   return {
-    mal, dir, datos, foto, encuadre, musica, fechaLarga: `${f.d} de ${f.mes} de ${f.a}`,
+    mal, dir, datos, foto, estilo, encuadre, musica, fechaLarga: `${f.d} de ${f.mes} de ${f.a}`,
     evento: { nombre: `Boda de ${d.novia} ${y(d.novio)} ${d.novio}`.slice(0, 80), limite: d.confirmarAntes, tope: d.lugares },
     // Cambia si cambia algo que sale en la foto o en la imagen de WhatsApp
-    huella: createHash('sha256').update(readFileSync(foto)).update(JSON.stringify(['v1', d.novia, d.novio, d.fecha])).digest('hex').slice(0, 16),
+    huella: createHash('sha256').update(readFileSync(foto)).update(JSON.stringify(['v2', d.novia, d.novio, d.fecha, estilo])).digest('hex').slice(0, 16),
   };
 }
