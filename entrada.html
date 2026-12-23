@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Entrada</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+Garamond:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<!-- Escáner de la entrada. Se abre con el enlace que da el anfitrión: /entrada#CLAVE
+     Guarda una copia de la lista para seguir sin internet. #demo = ejemplo sin guardar nada -->
+<style>
+:root{color-scheme:light;--vino:#6b4a33;--ink:#33241f;--soft:#69574f;--oro:#b8924a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#b4a998 url(img/piedra.webp) center top/cover fixed;color:var(--ink);font:600 18px/1.35 "Cormorant Garamond",Georgia,serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 60px;display:grid;gap:14px}
+section,.fam{background:#fbf8f2;border-radius:6px;padding:18px 16px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #cda75a,0 6px 14px rgba(40,22,12,.22)}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;color:var(--vino);margin:0;line-height:1.1}
+h1{font-size:30px}h2{font-size:22px;margin-bottom:10px}
+p{margin:4px 0 0;color:var(--soft)}
+[hidden]{display:none!important}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;text-align:center}
+.nums b{display:block;font:400 30px/1 Gloock,Georgia,serif;color:var(--vino)}
+.nums span{font-size:15px;color:var(--soft)}
+.barra{height:12px;border-radius:9px;background:#e4dacb;overflow:hidden;display:flex;margin-top:12px}
+.barra i{background:#4f7048;transition:width .5s}.barra i+i{background:#d3b06a}
+form{display:grid;gap:10px}
+label{display:grid;gap:3px;color:var(--soft);font-size:16px}
+input,select{font:inherit;font-size:18px;color:var(--ink);width:100%;min-height:46px;padding:6px 12px;border:1px solid #bba98f;border-radius:6px;background:#fff}
+button,.b{font:inherit;min-height:46px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--vino);background:none;color:var(--vino);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.si{background:var(--vino);color:#fbf1de}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.paso{display:flex;align-items:center;gap:10px}
+.paso button{width:46px;padding:0;font-size:24px;flex:none}
+.paso b{font:400 26px/1 Gloock,Georgia,serif;min-width:32px;text-align:center;color:var(--vino)}
+.fam{display:grid;gap:10px}
+.fam header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fam h3{margin:0;font-size:21px;line-height:1.15;overflow-wrap:anywhere;flex:1 1 170px}
+.acc{display:flex;flex-wrap:wrap;gap:8px}.acc .si{flex:1 1 170px}
+.quitar{border-color:transparent;text-decoration:underline;padding:6px 8px}
+summary{cursor:pointer;padding:12px 0;color:var(--vino)}ol{margin:0;padding-left:22px}li{margin-bottom:8px}
+#aviso{position:sticky;bottom:12px;z-index:5;background:#33241f;color:#fff;border-radius:8px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+main{padding-bottom:30px}
+#visor{position:relative;border-radius:8px;overflow:hidden;background:#241a14;aspect-ratio:1;display:grid;place-items:center}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#marco{position:absolute;inset:16%;border:3px solid #fff;border-radius:14px;opacity:.85;pointer-events:none}
+#res{border-top:10px solid var(--c);display:grid;gap:10px;scroll-margin:10px}
+#res h2{font-size:28px;margin:0;overflow-wrap:anywhere}
+.bien{--c:#3f7a3a}.ojo{--c:#c58a1b}.mal{--c:#a8322a}
+.est{font-weight:700;font-size:20px;margin:0;color:var(--ink)}
+.f{display:flex;justify-content:space-between;gap:10px;width:100%;border-radius:6px;text-align:left}
+#lista{display:grid;gap:8px;margin-top:10px}
+#red{font-weight:700}
+#res .paso{justify-content:center}#res .paso b{font-size:42px;min-width:60px}
+</style>
+</head>
+<body>
+<main>
+  <section><h1 id="ev">Entrada</h1><p id="cuenta">Cargando…</p><p id="red" role="status"></p></section>
+  <section id="res" hidden tabindex="-1" aria-live="assertive"></section>
+  <section id="cam" hidden>
+    <div id="visor"><button type="button" class="si" id="abrir">Abrir cámara</button><video id="v" playsinline muted hidden></video><div id="marco" hidden></div></div>
+    <p id="camMsg"></p>
+  </section>
+  <section id="bus" hidden>
+    <label>Buscar por nombre<input id="q" type="search" autocomplete="off"></label>
+    <div id="lista"></div>
+  </section>
+  <section id="pie" hidden><button type="button" id="deshacer" hidden></button> <button type="button" class="quitar" id="salir">Terminar y borrar la lista de este celular</button></section>
+  <div id="aviso" role="status" hidden></div>
+</main>
+<script src="lib/jsQR.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), clave = location.hash.slice(1), DEMO = clave === 'demo', LLAVE = 'entrada:' + clave.slice(0, 8);
+const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
+const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), per = n => n === 1 ? '1 persona' : `${n} personas`;
+// d.cola: registros que aún no llegan al servidor. Se guardan en el celular hasta que se entregan.
+let d = { evento: null, familias: [], cola: [], deshacer: [], visto: 0 }, ultimo = null, enLinea = true, enviando = null, stream = null, mirando = false, reloj;
+const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 5000); };
+const guardar = () => { if (!DEMO) try { localStorage.setItem(LLAVE, JSON.stringify(d)); } catch {} };
+if (!DEMO) for (const k of Object.keys(localStorage)) if (k.startsWith('entrada:')) try { // las listas viejas no se quedan en el celular
+  const x = JSON.parse(localStorage.getItem(k)); if (Date.now() - x.visto > 7 * 864e5 && !x.cola.length) localStorage.removeItem(k); else if (k === LLAVE) d = x;
+} catch { localStorage.removeItem(k); }
+
+const entraron = f => f.entraron + d.cola.reduce((s, r) => s + (r.familia === f.id && !d.deshacer.includes(r.id) ? r.personas : 0), 0);
+const quedan = f => Math.max(0, (f.asistiran || 0) - entraron(f));
+
+const pedir = async cuerpo => {
+  if (DEMO) { for (const r of cuerpo?.registros || []) d.familias.find(f => f.id === r.familia).entraron += r.personas; return { ...d, resultado: Object.fromEntries((cuerpo?.registros || []).map(r => [r.id, 'ok'])) }; }
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 5000);
+  try {
+    const r = await fetch('/api/entrada', { method: cuerpo ? 'POST' : 'GET', signal: corte.signal, headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo) });
+    const j = await r.json(); if (!r.ok) throw { api: j.error, status: r.status }; return j;
+  } finally { clearTimeout(t); }
+};
+const recibir = j => { d.evento = j.evento; d.familias = j.familias; d.visto = Date.now(); enLinea = true; };
+const caida = e => {
+  if (e?.status === 401 || e?.status === 410) { localStorage.removeItem(LLAVE); parar(); for (const i of ['cam', 'bus', 'pie', 'res']) $(i).hidden = true; $('cuenta').textContent = e.status === 410 ? 'Los datos de esta boda ya se borraron.' : 'Este enlace no es válido o fue cambiado. Pide uno nuevo a los novios.'; $('red').textContent = ''; clearInterval(ciclo); return true; }
+  enLinea = false; return false;
+};
+// Entrega lo pendiente y trae la lista. Nunca corren dos a la vez, para que nada se envíe cruzado.
+const sincronizar = () => enviando ||= (async () => {
+  try {
+    do {
+      const reg = d.cola.slice(0, 20), des = d.deshacer.filter(i => !d.cola.slice(20).some(r => r.id === i)).slice(0, 20);
+      const j = await pedir(reg.length || des.length ? { registros: reg.map(r => ({ ...r, paso: true })), deshacer: des } : undefined);
+      d.cola = d.cola.filter(r => !reg.includes(r)); d.deshacer = d.deshacer.filter(i => !des.includes(i)); recibir(j); guardar();
+    } while (d.cola.length || d.deshacer.length);
+  } catch (e) { if (caida(e)) return; } finally { enviando = null; }
+  pintar();
+})();
+
+function pintar() {
+  if (!d.evento) return;
+  const C = d.familias.reduce((s, f) => s + (f.asistiran || 0), 0), L = d.familias.reduce((s, f) => s + entraron(f), 0);
+  $('ev').textContent = d.evento.nombre; $('cuenta').textContent = `Han entrado ${L} de ${C} confirmados.`;
+  $('red').textContent = enLinea ? '' : `Sin internet: sigue registrando. ${d.cola.length ? `${d.cola.length} por enviar.` : ''} Lista de las ${new Date(d.visto).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}`;
+  for (const i of ['cam', 'bus', 'pie']) $(i).hidden = false;
+  const q = plano($('q').value.trim());
+  $('lista').replaceChildren(...(q ? d.familias.filter(f => plano(f.nombre).includes(q)).slice(0, 12) : []).map(f => el('button', { type: 'button', className: 'f', onclick: () => ver(f) }, el('span', { textContent: f.nombre }), el('span', { textContent: f.asistiran ? `${entraron(f)} de ${f.asistiran}` : f.asistiran === 0 ? 'No asiste' : 'Sin confirmar' }))));
+  if (q && !$('lista').children.length) $('lista').append(el('p', { textContent: 'Nadie con ese nombre.' }));
+  $('deshacer').hidden = !ultimo; if (ultimo) $('deshacer').textContent = `Deshacer: ${ultimo.nombre}, ${per(ultimo.personas)}`;
+}
+
+const tarjeta = (tipo, titulo, estado, ...mas) => {
+  $('res').className = tipo; $('res').hidden = false; $('cam').hidden = true;
+  $('res').replaceChildren(el('p', { className: 'est', textContent: estado }), el('h2', { textContent: titulo }), ...mas, el('button', { type: 'button', textContent: 'Escanear otro', className: tipo === 'bien' && mas.length ? '' : 'si', onclick: seguir }));
+  $('res').scrollIntoView({ block: 'start' }); $('res').focus({ preventScroll: true }); navigator.vibrate?.(tipo === 'bien' ? 80 : [120, 80, 120]);
+};
+const seguir = () => { $('res').hidden = true; $('cam').hidden = false; $('q').value = ''; pintar(); if (stream) { mirando = true; mirar(); } };
+
+function ver(f) {
+  mirando = false;
+  const n = quedan(f), ya = entraron(f);
+  if (!f.asistiran) return tarjeta('mal', f.nombre, f.asistiran === 0 ? 'Avisaron que no asistirían' : 'No han confirmado', el('p', { textContent: `Tienen ${f.pases} ${f.pases === 1 ? 'pase' : 'pases'}. Si los novios autorizan, que cambien su respuesta en el panel y vuelve a buscarlos.` }));
+  if (!n) return tarjeta('ojo', f.nombre, 'Ya entraron todos', el('p', { textContent: `Se registraron ${ya} de ${f.asistiran}. Consulta con los novios antes de dejar pasar a alguien más.` }));
+  let van = n; const b = el('b', { ariaLive: 'polite' }), menos = el('button', { type: 'button', textContent: '−', ariaLabel: 'Una persona menos' }), mas = el('button', { type: 'button', textContent: '+', ariaLabel: 'Una persona más' }), ok = el('button', { type: 'button', className: 'si', style: 'min-height:60px;font-size:21px' });
+  const p = () => { b.textContent = van; menos.disabled = van <= 1; mas.disabled = van >= n; ok.textContent = `Registrar ${per(van)}`; };
+  menos.onclick = () => { van--; p(); }; mas.onclick = () => { van++; p(); }; p();
+  ok.onclick = () => { ok.disabled = true; ok.textContent = 'Registrando…'; registrar(f, van); };
+  tarjeta('bien', f.nombre, ya ? `Faltan ${n} de ${f.asistiran}` : `Pase para ${per(f.asistiran)}`, el('div', { className: 'paso' }, menos, b, mas), ok);
+}
+
+async function registrar(f, personas) {
+  const r = { id: crypto.randomUUID(), familia: f.id, personas, hora: new Date().toISOString() };
+  await enviando;
+  try {
+    const j = await pedir({ registros: [r] }); recibir(j);
+    if (j.resultado[r.id] !== 'ok') { guardar(); pintar(); aviso('Otra puerta acaba de registrar a esta familia. Revisa cuántos quedan.'); return ver(d.familias.find(x => x.id === f.id) || f); }
+  } catch (e) { if (caida(e)) return; d.cola.push(r); } // sin respuesta: queda pendiente con el mismo id, así no se cuenta doble
+  ultimo = { id: r.id, nombre: f.nombre, personas }; guardar(); pintar();
+  tarjeta('bien', f.nombre, `Registrado: ${per(personas)}`);
+}
+$('deshacer').onclick = async () => {
+  if (!confirm(`¿Deshacer la entrada de ${ultimo.nombre}?`)) return;
+  if (DEMO) d.familias.find(f => f.nombre === ultimo.nombre).entraron -= ultimo.personas; else { d.deshacer.push(ultimo.id); const f = d.familias.find(x => x.nombre === ultimo.nombre); if (f && !d.cola.some(r => r.id === ultimo.id)) f.entraron -= ultimo.personas; }
+  ultimo = null; guardar(); $('res').hidden = true; $('cam').hidden = false; pintar(); await enviando; if (!DEMO) sincronizar();
+};
+
+// ---- Cámara: usa el lector del teléfono si lo tiene; si no (iPhone), jsQR
+let detector = null; if ('BarcodeDetector' in window) BarcodeDetector.getSupportedFormats().then(f => { if (f.includes('qr_code')) detector = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(() => {});
+const lienzo = document.createElement('canvas'), pincel = lienzo.getContext('2d', { willReadFrequently: true });
+const leer = async () => {
+  const v = $('v'); if (detector) try { return (await detector.detect(v))[0]?.rawValue; } catch { detector = null; }
+  // Se recorta al cuadro que se ve y se alternan tamaños: en grande, el grano de la cámara estorba y tarda mucho más
+  const c = Math.min(v.videoWidth, v.videoHeight), l = [540, 400, 300][vuelta++ % 3]; lienzo.width = lienzo.height = l;
+  pincel.drawImage(v, (v.videoWidth - c) / 2, (v.videoHeight - c) / 2, c, c, 0, 0, l, l); return jsQR(pincel.getImageData(0, 0, l, l).data, l, l, { inversionAttempts: 'dontInvert' })?.data;
+};
+let turno = 0, vuelta = 0;
+async function mirar() {
+  const mio = ++turno;
+  while (mirando && mio === turno) {
+    if ($('v').readyState >= 2) { const t = await leer().catch(() => null); if (t && mirando && mio === turno) return leido(t); }
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+async function leido(t) {
+  mirando = false; t = t.trim().toUpperCase();
+  const busca = () => d.familias.find(f => f.qr === t); let f = busca();
+  if (!/^[A-Z0-9]{16}$/.test(t) && !f) return tarjeta('mal', 'Este QR no es de la invitación', 'No válido', el('p', { textContent: 'Pide que abran su pase o búscalos por nombre.' }));
+  if (!DEMO && (!f || !quedan(f))) { $('camMsg').textContent = 'Revisando…'; await sincronizar(); $('camMsg').textContent = ''; if (!d.evento) return; f = busca(); } // quizá acaba de confirmar o cambió
+  if (!f) return tarjeta('mal', 'No está en la lista', 'No válido', el('p', { textContent: enLinea ? 'Es de otra boda o los novios quitaron a esta familia. Búscalos por nombre.' : 'No hay internet para revisar. Búscalos por nombre.' }));
+  ver(f);
+}
+function parar() { mirando = false; stream?.getTracks().forEach(t => t.stop()); stream = null; $('v').hidden = $('marco').hidden = true; $('abrir').hidden = false; }
+$('abrir').onclick = async () => {
+  $('camMsg').textContent = '';
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); $('v').srcObject = stream; $('v').hidden = $('marco').hidden = false; $('abrir').hidden = true; await $('v').play(); mirando = true; mirar(); }
+  catch (e) { parar(); $('camMsg').textContent = e?.name === 'NotAllowedError' ? 'Falta el permiso de la cámara. Actívalo en los ajustes del navegador, o busca por nombre.' : 'No se pudo abrir la cámara. Abre este enlace en Safari o Chrome, no dentro de WhatsApp, o busca por nombre.'; }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stream) parar(); } else if (!DEMO && clave) sincronizar(); });
+$('q').oninput = pintar;
+$('salir').onclick = async () => {
+  if (d.cola.length || d.deshacer.length) { await sincronizar(); if (d.cola.length || d.deshacer.length) return aviso('Hay entradas sin enviar. Conéctate a internet antes de terminar.'); }
+  if (!confirm('Se borrará la lista de este celular. ¿Terminar?')) return;
+  if (!DEMO) localStorage.removeItem(LLAVE); clearInterval(ciclo); parar(); location.replace(location.pathname);
+};
+addEventListener('hashchange', () => location.reload()); addEventListener('online', () => { if (clave && !DEMO) sincronizar(); });
+
+const ciclo = setInterval(() => { if (clave && !DEMO && !document.hidden) sincronizar(); }, 30000);
+if (DEMO) { d.evento = { nombre: 'Boda de Renata y Emilio (ejemplo)' }; d.familias = [['Familia Ríos Montoya', 4, 4, 0, 'EJEMPLOSINVALOR'], ['Tía Lupita y Don Ernesto', 2, null, 0], ['Familia Salgado', 5, 5, 3], ['Mariana Torres', 1, 0, 0]].map(([nombre, pases, asistiran, entraron, qr], i) => ({ id: i + 1, nombre, pases, asistiran, entraron, qr })); pintar(); }
+else if (!clave) $('cuenta').textContent = 'Abre el enlace del escáner que te mandaron los novios.';
+else { pintar(); sincronizar().then(() => { if (!d.evento && !enLinea) $('cuenta').textContent = 'No hay conexión. Ábrelo con internet la primera vez.'; }); navigator.serviceWorker?.register('/entrada-sw.js', { scope: '/entrada' }).catch(() => {}); }
+}
+</script>
+</body>
+</html>

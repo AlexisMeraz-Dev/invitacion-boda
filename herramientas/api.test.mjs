@@ -72,3 +72,26 @@ test('una fecha mal escrita no borra nada', async () => {
   sql.prepare('UPDATE eventos SET fecha = ?').run(dia(-1));
   assert.equal((await api('DELETE', 'eventos/1/invitados', ADMIN))[0], 200); assert.equal(sql.prepare('SELECT COUNT(*) n FROM familias').get().n, 0);
 });
+
+test('el QR se entrega solo a quien confirmó, y la puerta nunca cuenta de más', async () => {
+  const { api, boda } = montar(), k = await boda(), otra = await boda(), id = () => crypto.randomUUID(), hora = new Date().toISOString();
+  const [, { familias: [f] }] = await api('POST', 'familias', k, { nombre: 'Ríos', telefono: '5512', pases: 4 });
+  assert.equal((await api('GET', 'invitacion/' + f.codigo))[1].qr, null); assert.ok(!('qr' in f));
+  const p = (await api('POST', 'puerta', k))[1].clave, po = (await api('POST', 'puerta', otra))[1].clave;
+  for (const c of [undefined, k, ADMIN, f.codigo]) assert.equal((await api('GET', 'entrada', c))[0], 401);
+  assert.equal((await api('GET', 'familias', p))[0], 401); assert.equal((await api('POST', 'puerta', p))[0], 401);
+  const reg = async (personas, mas = {}, c = p) => { const r = { id: id(), familia: f.id, personas, hora, ...mas }; const [s, d] = await api('POST', 'entrada', c, { registros: [r] }); return [d.resultado?.[r.id] ?? s, d.familias?.[0]?.entraron, r]; };
+  assert.equal((await reg(1))[0], 'no_cabe'); // sin confirmar
+  const [, v] = await api('POST', 'invitacion/' + f.codigo, 0, { asistiran: 3 }); assert.match(v.qr, /^[A-Z0-9]{16}$/);
+  const [, l] = await api('GET', 'entrada', p); assert.equal(l.familias[0].qr, v.qr); assert.ok(!JSON.stringify(l).includes('5512'));
+  const [a, n, r] = await reg(2); assert.deepEqual([a, n], ['ok', 2]);
+  assert.deepEqual((await reg(2, { id: r.id })).slice(0, 2), ['ok', 2]); // reenviado: no se cuenta doble
+  assert.deepEqual((await reg(2)).slice(0, 2), ['no_cabe', 2]); assert.equal((await reg(1, {}, po))[0], 'no_cabe');
+  assert.deepEqual((await reg(2, { paso: true })).slice(0, 2), ['ok', 4]); // ya había entrado sin internet
+  for (const m of [{ personas: 0 }, { id: 'x' }, { hora: 'ayer' }, { familia: '1' }]) assert.equal((await reg(1, m))[0], 400);
+  await api('POST', 'entrada', po, { deshacer: [r.id] }); assert.equal((await api('GET', 'entrada', p))[1].familias[0].entraron, 4);
+  assert.equal((await api('POST', 'entrada', p, { deshacer: [r.id] }))[1].familias[0].entraron, 2);
+  await api('DELETE', 'puerta', k); assert.equal((await api('GET', 'familias', k))[1].familias[0].entraron, 0);
+  await api('POST', 'puerta', k); assert.equal((await api('GET', 'entrada', p))[0], 401);
+  await reg(1); assert.equal((await api('DELETE', 'familias/' + f.id, k))[0], 200); // con entradas también se puede quitar
+});

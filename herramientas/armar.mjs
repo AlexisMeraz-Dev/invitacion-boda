@@ -17,7 +17,7 @@ const cambiar = (texto, pares) => pares.reduce((t, [busca, pon]) => {
   if (!(typeof busca === 'string' ? t.includes(busca) : busca.test(t))) throw new Error(`La plantilla cambió: no se encontró ${busca}`);
   return t.replace(busca, () => pon);
 }, texto);
-const rutas = t => t.replace(/(["'(])img\//g, '$1../img/');
+const rutas = t => t.replace(/(["'(])(img|lib)\//g, '$1../$2/');
 
 const bodas = carpetas(base).map(sitio => {
   const c = leer(base, sitio);

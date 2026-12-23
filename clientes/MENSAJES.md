@@ -39,6 +39,12 @@ Envía el texto de `listo/resumen.txt`, que se crea solo con lo que quedó en la
 >
 > Guárdenlo y no lo compartan. Adentro, en "Cómo usar este panel", están los pasos. La lista de invitados se borra 30 días después de la boda; pueden descargarla antes.
 
-## 6. Cambio fuera de lo incluido
+## 6. Una semana antes: la entrada
+
+> En su panel, en "Entrada con QR", creen el enlace del escáner y mándenlo a quien va a recibir a los invitados. Ábranlo con internet y ensayen con un pase; después toquen "Borrar entradas de práctica".
+>
+> Pidan a los invitados guardar la imagen de su pase. Si alguien no la trae, se busca por nombre. Conviene que cada familia entre por una sola puerta.
+
+## 7. Cambio fuera de lo incluido
 
 > Con gusto. Ese cambio no entra en las rondas de diseño; cuesta $____ y estaría listo el ____. ¿Lo hago?

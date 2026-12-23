@@ -1,7 +1,7 @@
 # Arquitectura de los pases
 
 **Construido:** base de datos, confirmación del invitado con límite y panel del anfitrión (`functions/api/`, `anfitrion.html`). Probado en local; falta activarlo en Cloudflare.
-**Pendiente:** QR, escáner de entrada e historial de cambios. Lo que abajo se refiere a la entrada es propuesta.
+**Pendiente:** historial de cambios. El QR y el escáner (`entrada.html`) ya están hechos.
 ## Regla central
 
 **El anfitrión asigna los pases. El invitado solo responde.**
@@ -30,7 +30,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 1. El estudio crea el evento y entrega al anfitrión su enlace privado.
 2. El anfitrión agrega "Familia Ríos Montoya, 4 pases" y toca **Enviar por WhatsApp**.
 3. La familia abre su enlace: la invitación la saluda por su nombre y en **Confirma tu asistencia** dice "les reservaron 4 lugares".
-4. Confirma 3. El servidor revisa que sean 4 o menos y que no haya vencido la fecha. (Etapa 4: aparece su QR.)
+4. Confirma 3. El servidor revisa que sean 4 o menos y que no haya vencido la fecha. Aparece su QR.
 5. El anfitrión ve: 4 asignados, 3 confirmados, 1 lugar libre que puede reasignar.
 6. En la entrada se escanea el QR y se registra cuántos llegaron, aunque lleguen en grupos.
 
@@ -43,7 +43,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 | `entradas` (pendiente) | id (lo genera el escáner), familia_id, personas, hora, dispositivo, anulada |
 | `cambios` (pendiente) | familia_id, quién, qué cambió, hora |
 
-- `codigo` abre la invitación. `codigo_qr` es distinto y se crea al confirmar, así que conocer el enlace no basta para fabricar un QR.
+- `codigo` abre la invitación. `qr` es distinto y solo se entrega a quien confirmó, así que conocer el enlace no basta para fabricar un QR.
 - Lo que entró se calcula sumando `entradas`; nunca se guarda como un número suelto.
 
 ## API
@@ -58,7 +58,10 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 | `POST /api/eventos/:id/enlace` | Estudio | Clave nueva para el anfitrión; la anterior deja de servir |
 | `GET, POST, PATCH, DELETE /api/familias` | Anfitrión | Lista, pases y cambios |
 | `POST /api/entrada/buscar` (pendiente) | Entrada | Familia y lugares restantes |
-| `POST /api/entrada/registrar` (pendiente) | Entrada | `{id, codigo_qr, personas}` |
+| `GET /api/entrada` | Entrada | Lista con nombres y lugares, sin teléfonos |
+| `POST /api/entrada` | Entrada | `{registros: [{id, familia, personas, hora, paso}], deshacer: [id]}`. `paso`: ya entraron sin internet |
+| `POST /api/puerta` | Anfitrión | Enlace nuevo del escáner; cancela el anterior |
+| `DELETE /api/puerta` | Anfitrión | Borra entradas de práctica, solo antes del día de la boda |
 | `GET /api/entrada/lista` (pendiente) | Entrada | Copia para trabajar sin internet |
 
 ## Casos que hay que resolver

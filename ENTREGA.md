@@ -97,7 +97,8 @@ Los puntos 1 a 8 y 10 ya están resueltos; se conservan como referencia de lo qu
 1. **Base (lista):** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
 2. **Estudio (listo):** puntos 6 y 7.
 3. **Estilos (listo):** punto 8.
-4. **Ensayo (hecho):** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
+4. **Entrada (lista):** QR en la invitación y escáner en `entrada.html`.
+5. **Ensayo (hecho):** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
 
 El punto 9 y activar Cloudflare se hacen antes del primer cliente real.
 

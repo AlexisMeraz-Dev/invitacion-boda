@@ -58,6 +58,7 @@ summary{cursor:pointer;padding:12px 0;color:var(--vino)}ol{margin:0;padding-left
         <li>Agrega a cada familia con el nombre que verá en su invitación y cuántos pases le das.</li>
         <li>Toca <b>Enviar por WhatsApp</b>. Cada familia tiene su propio enlace: no lo mandes a un grupo ni a otra familia.</li>
         <li>Cuando confirmen, aquí verás cuántos van. Ellos no pueden pasarse de sus pases.</li>
+        <li>En <b>Entrada con QR</b> crea el enlace del escáner y ensaya antes del evento.</li>
         <li>Si alguien te avisa por teléfono, cambia tú su respuesta en la lista.</li>
         <li>No compartas el enlace de este panel. Si lo pierdes, pide uno nuevo a quien hizo tu invitación.</li>
       </ol></details>
@@ -87,8 +88,16 @@ summary{cursor:pointer;padding:12px 0;color:var(--vino)}ol{margin:0;padding-left
     </form>
   </section>
 
+  <section id="puerta" hidden>
+    <h2>Entrada con QR</h2>
+    <p id="pLleg"></p>
+    <p>Quien confirma recibe su QR en la invitación. Manda este enlace a quien reciba a los invitados: abre el escáner en su celular.</p>
+    <p class="acc"><button type="button" class="si" id="pNuevo"></button><button type="button" class="quitar" id="pLimpia">Borrar entradas de práctica</button></p>
+    <div id="pCaja" hidden><p>Guárdalo ahora: no se vuelve a mostrar.</p><p><input id="pLink" readonly aria-label="Enlace del escáner"></p><p class="acc"><a class="b si" id="pWa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" id="pCopia">Copiar enlace</button></p></div>
+  </section>
+
   <section id="filtros" hidden>
-    <label>Mostrar<select id="ver"><option value="">Todas las familias</option><option value="p">Sin responder</option><option value="s">Asistirán</option><option value="n">No asistirán</option></select></label>
+    <label>Mostrar<select id="ver"><option value="">Todas las familias</option><option value="p">Sin responder</option><option value="s">Asistirán</option><option value="n">No asistirán</option><option value="l">Ya llegaron</option><option value="f">Faltan por llegar</option></select></label>
     <p><button type="button" id="csv">Descargar lista</button></p>
   </section>
   <div id="lista" style="display:grid;gap:12px"></div>
@@ -98,7 +107,7 @@ summary{cursor:pointer;padding:12px 0;color:var(--vino)}ol{margin:0;padding-left
 {
 const SITIO = '', EVENTO = null; // los llena herramientas/armar.mjs
 const $ = i => document.getElementById(i), clave = location.hash.slice(1), DEMO = clave === 'demo';
-const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', fecha_pasada: 'Esa fecha de boda ya pasó.', cerrado: 'Los datos de esta boda ya se borraron.', sitio_ocupado: 'Esta boda ya tiene un evento creado.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'Este enlace o clave no es válido.', datos_invalidos: 'Revisa los datos.', fecha_pasada: 'Esa fecha de boda ya pasó.', ya_es_el_dia: 'El día de la boda ya no se pueden borrar entradas.', cerrado: 'Los datos de esta boda ya se borraron.', sitio_ocupado: 'Esta boda ya tiene un evento creado.', sin_lugares: 'No alcanzan los lugares del evento.', excede_pases: 'Son más personas que pases.', no_existe: 'Ya no existe. Recarga la página.', error: 'No se pudo guardar. Intenta de nuevo.' };
 let ev, fams = [], reloj;
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 5000); };
 
@@ -114,10 +123,10 @@ const demo = (m, id, c) => {
   if (m === 'PATCH') Object.assign(F[i], c);
   return structuredClone(caja);
 };
-const api = async (m, id, c) => {
-  if (DEMO) return demo(m, id, c);
+const api = (m, id, c) => DEMO ? demo(m, id, c) : suelto(m, 'familias' + (id ? '/' + id : ''), c);
+const suelto = async (m, ruta, c) => {
   let r, d;
-  try { r = await fetch('/api/familias' + (id ? '/' + id : ''), { method: m, headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(c || {}) }); d = await r.json(); }
+  try { r = await fetch('/api/' + ruta, { method: m, headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(c || {}) }); d = await r.json(); }
   catch { throw 'error'; }
   if (!r.ok) throw d.error; return d;
 };
@@ -140,11 +149,14 @@ function pintar() {
   $('nA').textContent = A; $('nC').textContent = C; $('nP').textContent = P; $('nL').textContent = ev.tope - A;
   $('bC').style.width = C / ev.tope * 100 + '%'; $('bP').style.width = P / ev.tope * 100 + '%';
   $('nota').textContent = `${ev.tope} lugares en total.` + (sobran > 0 ? ` ${sobran} de los asignados no se usarán: baja los pases de esas familias para dárselos a alguien más.` : '');
-  $('resumen').hidden = $('filtros').hidden = false; $('agregar').hidden = !!ev.borrado;
+  $('resumen').hidden = $('filtros').hidden = false; $('agregar').hidden = $('puerta').hidden = !!ev.borrado;
+  const L = fams.reduce((s, f) => s + (f.entraron || 0), 0), extra = fams.filter(f => f.entraron > (f.asistiran || 0));
+  $('pLleg').textContent = L ? `Han llegado ${L} de ${C} confirmados.` + (extra.length ? ` Entraron de más: ${extra.map(f => f.nombre).join(', ')}.` : '') : ''; $('pLleg').hidden = !L;
+  $('pNuevo').textContent = ev.puerta ? 'Cambiar enlace del escáner' : 'Crear enlace del escáner'; $('pLimpia').hidden = !L || !ev.antes;
   const dia = s => new Date(s + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
   $('borra').textContent = ev.borrado ? 'La lista de invitados se borró para proteger sus datos.' : `Por privacidad, la lista se borra a partir del ${dia(ev.borra)}. Descárgala antes si quieres conservarla.`;
   const v = $('ver').value;
-  $('lista').replaceChildren(...fams.filter(f => !v || (v === 'p' ? f.asistiran === null : v === 'n' ? f.asistiran === 0 : f.asistiran > 0)).map(f => {
+  $('lista').replaceChildren(...fams.filter(f => !v || (v === 'p' ? f.asistiran === null : v === 'n' ? f.asistiran === 0 : v === 'l' ? f.entraron > 0 : v === 'f' ? f.asistiran > f.entraron : f.asistiran > 0)).map(f => {
     const guardar = c => hacer('PATCH', f.id, { nombre: f.nombre, telefono: f.telefono, pases: f.pases, asistiran: f.asistiran, ...c });
     const cambia = n => {
       if (f.asistiran > n) { if (!confirm(`${f.nombre} confirmó ${f.asistiran}. Si le dejas ${n}, tendrá que volver a confirmar. ¿Continuar?`)) return; return guardar({ pases: n, asistiran: null }); }
@@ -159,7 +171,7 @@ function pintar() {
       el('header', {}, el('h3', { textContent: f.nombre }), el('div', { className: 'paso' },
         el('button', { type: 'button', textContent: '−', ariaLabel: 'Un pase menos', disabled: f.pases <= 1, onclick: () => cambia(f.pases - 1) }), el('b', { textContent: f.pases }),
         el('button', { type: 'button', textContent: '+', ariaLabel: 'Un pase más', disabled: f.pases >= 20, onclick: () => cambia(f.pases + 1) }))),
-      sel,
+      sel, ...(f.entraron ? [el('p', { style: 'margin:0', textContent: `Llegaron ${f.entraron} de ${f.asistiran || 0}.` })] : []),
       el('div', { className: 'acc' },
         DEMO ? el('button', { type: 'button', className: 'si', textContent: 'Enviar por WhatsApp', onclick: () => aviso('Ejemplo: se abriría WhatsApp con: “' + msj.split(' Ábranla')[0] + '”') })
              : el('a', { className: 'b si', textContent: 'Enviar por WhatsApp', target: '_blank', rel: 'noopener', href: `https://wa.me/${tel}?text=${encodeURIComponent(msj)}` }),
@@ -168,6 +180,15 @@ function pintar() {
   }));
 }
 
+$('pNuevo').onclick = async () => {
+  if (ev.puerta && !DEMO && !confirm('El enlace anterior del escáner dejará de funcionar. ¿Continuar?')) return;
+  let d; try { d = DEMO ? { clave: 'ejemplo' } : await suelto('POST', 'puerta'); } catch (e) { return aviso(MSJ[e] || MSJ.error); }
+  ev.puerta = true; pintar(); $('pCaja').hidden = false;
+  $('pLink').value = new URL('/entrada#' + d.clave, DEMO ? 'https://tusitio.com' : location.origin).href;
+  $('pWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Escáner para la entrada de ${ev.nombre}. Ábrelo en tu celular con internet antes del evento y no lo compartas: ${$('pLink').value}`);
+};
+$('pCopia').onclick = () => copiar($('pLink').value);
+$('pLimpia').onclick = async () => { if (confirm('Se borrarán las entradas registradas hasta ahora. ¿Continuar?')) try { if (!DEMO) await suelto('DELETE', 'puerta'); else caja.familias.forEach(f => f.entraron = 0); hacer('GET'); } catch (e) { aviso(MSJ[e] || MSJ.error); } };
 let nuevos = 2; const paso = d => { nuevos = Math.min(20, Math.max(1, nuevos + d)); $('aPases').textContent = nuevos; };
 $('aMenos').onclick = () => paso(-1); $('aMas').onclick = () => paso(1);
 $('fFam').onsubmit = async e => {
@@ -177,7 +198,7 @@ $('fFam').onsubmit = async e => {
 $('ver').onchange = pintar;
 $('csv').onclick = () => {
   const c = t => { t = String(t); if (/^[=+\-@\t]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const t = [['Familia', 'WhatsApp', 'Pases', 'Asistirán', 'Respuesta'], ...fams.map(f => [f.nombre, f.telefono, f.pases, f.asistiran ?? '', f.asistiran === null ? 'Sin responder' : f.asistiran ? 'Asiste' : 'No asiste'])].map(r => r.map(c).join(',')).join('\r\n');
+  const t = [['Familia', 'WhatsApp', 'Pases', 'Asistirán', 'Respuesta', 'Llegaron'], ...fams.map(f => [f.nombre, f.telefono, f.pases, f.asistiran ?? '', f.asistiran === null ? 'Sin responder' : f.asistiran ? 'Asiste' : 'No asiste', f.entraron || 0])].map(r => r.map(c).join(',')).join('\r\n');
   const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' })), download: 'invitados.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 $('fNuevo').onsubmit = async e => {

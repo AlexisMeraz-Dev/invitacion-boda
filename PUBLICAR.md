@@ -53,3 +53,6 @@ Si `pages.dev` **no abre** con Telcel, no compres el dominio todavía. Un domini
 4. Vuelve a publicar (**Retry deployment**).
 5. Abre `https://TU-SITIO/CARPETA-DE-LA-BODA/anfitrion.html#nuevo` (o sin la carpeta, para ensayar con la demo), crea el evento y guarda el enlace privado que te da. No se vuelve a mostrar.
 6. Prueba: agrega una familia con 2 pases, abre su enlace en otro celular y confirma.
+7. En el panel, crea el enlace del escáner, ábrelo en un tercer celular y escanea el pase de esa familia. Prueba también en modo avión.
+
+La cámara solo funciona con `https`. Si el enlace se abre dentro de WhatsApp y no aparece la cámara, hay que abrirlo en Safari o Chrome.
