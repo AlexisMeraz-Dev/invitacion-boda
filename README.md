@@ -6,6 +6,8 @@ Invitación web pensada para celular: se abre tocando un sello de lacre, suena l
 
 Hecha con HTML, CSS y JavaScript, sin dependencias.
 
+Qué hace cada persona, listo para mandar por WhatsApp: [INSTRUCTIVO.md](INSTRUCTIVO.md).
+
 ## Preparar una boda real
 
 Cada boda es una carpeta con sus datos, su foto y su canción; no se toca código. Los pasos están en [clientes/LEEME.md](clientes/LEEME.md) y el proceso con el cliente en [ENTREGA.md](ENTREGA.md).
