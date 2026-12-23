@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación en sobre</title>
+<meta name="claude:search" content="Prototipo de invitación de boda para celular. Un sobre de papel kraft con el nombre de la familia se voltea, se rompe el sello de lacre y salen cinco tarjetas que se pasan con el dedo; en la última la familia confirma los pases que le asignaron y recibe un código QR de ejemplo.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+SC:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 1rem = 10 unidades de la tarjeta (340 x 580): todo crece junto con la pantalla */
+html{overflow:hidden;color-scheme:light;font-size:calc(min(90vw / 34, (100svh - 92px) / 58));--vino:#6b4a33;--ink:#3a2a26;--soft:#69574f;--oro:#b8924a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100svh;overflow:hidden;position:relative;background:#a89c8b url(../img/piedra.webp) center/cover;color:var(--ink);font:600 1.6rem/1.25 "Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #7a5418;outline-offset:3px;border-radius:8px}
+.sc{font-family:"Cormorant SC",Georgia,serif}
+.mano{font-family:"Great Vibes",cursive;font-weight:400}
+[hidden]{display:none!important}
+/* ambiente */
+#luz{position:absolute;inset:-6%;background:url(../img/sombra.webp) center/cover;mix-blend-mode:multiply;opacity:.45;pointer-events:none;animation:mece 9s ease-in-out infinite alternate}
+@keyframes mece{to{transform:translate(-14px,9px) rotate(1.4deg)}}
+.petalo{position:absolute;top:-5vh;width:1.5rem;height:1.1rem;border-radius:90% 10% 80% 20%;background:linear-gradient(120deg,#fffaf0,#e6d2bd);pointer-events:none;z-index:9;animation:cae linear infinite}
+@keyframes cae{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(7vw,55vh,0) rotate(220deg) rotateX(60deg)}100%{transform:translate3d(-3vw,112vh,0) rotate(430deg)}}
+/* sobre */
+#mesa{position:absolute;inset:0 0 60px;perspective:140rem}
+#sobre{position:absolute;left:50%;top:50%;width:34.96rem;height:45.7rem;margin:-32.1rem 0 0 -17.48rem;display:block}
+#giro{position:absolute;inset:0;transform-origin:50% 70%;transform-style:preserve-3d;transform:rotateY(180deg)}
+.dorso,.cara{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dorso>*{position:absolute}
+.dorso>img{left:0;top:0;width:100%;display:block}
+.fondo{clip-path:inset(43.8% 0 0 0)}
+.abierta{clip-path:inset(0 0 56% 0);transform-origin:50% 43.9%;transform:perspective(90rem) rotateX(90deg)}
+.ranura{left:4.4%;width:91.5%;bottom:3.4%;height:92rem;overflow:hidden}
+.ranura>.t{left:1.38rem;top:68.6rem;transform:scale(.86);transform-origin:0 0}
+.dorso .cerrada{top:43.7%;transform-origin:50% 0}
+.lacre{left:50%;top:69.6%;width:9.4rem;height:9.4rem;margin-left:-4.7rem}
+.lacre i{position:absolute;inset:0;background:url(../img/sello.webp) center/contain no-repeat}
+.lacre i:first-child{clip-path:polygon(0 0,54% 0,46% 22%,57% 40%,44% 58%,55% 78%,48% 100%,0 100%)}
+.lacre i:last-child{clip-path:polygon(54% 0,100% 0,100% 100%,48% 100%,55% 78%,44% 58%,57% 40%,46% 22%)}
+.late{animation:late 2.2s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.07)}}
+.cara{transform:rotateY(180deg)}
+.papel{position:absolute;left:4.4%;top:43.8%;width:91.5%;height:52.8%;background:url(../img/kraft.webp) 0 0/20rem;border-radius:.4rem;box-shadow:0 1.6rem 2.6rem rgba(40,25,10,.4),inset 0 0 0 1px rgba(255,235,205,.25)}
+.para{position:absolute;left:2.4rem;right:2rem;bottom:4.6rem;text-align:center;color:#3b2415;font-size:3.7rem;line-height:1.05}
+.para small{display:block;font-size:2.1rem;margin-bottom:.4rem}
+.escribe{display:inline-block;padding:.2em .15em;clip-path:inset(0 100% 0 0)}
+.timbre{position:absolute;right:1.7rem;top:1.6rem;width:6rem;height:7.4rem;background:#f8f3e8 url(../img/iglesia.webp) center 40%/auto 72% no-repeat;border:.45rem dotted #a78560;background-clip:padding-box;transform:rotate(2deg)}
+.matasello{position:absolute;right:5.6rem;top:1.4rem;width:8rem;height:8rem;color:rgba(70,40,25,.6)}
+/* baraja */
+#baraja{position:absolute;left:50%;top:50%;width:34rem;height:58rem;margin:-29rem 0 0 -17rem;visibility:hidden}
+#baraja.lista{visibility:visible}
+.t{position:absolute;left:0;top:0;width:34rem;height:58rem;touch-action:none;text-align:center}
+#baraja .t{transition:transform .5s cubic-bezier(.2,.8,.25,1)}
+#baraja .t.sin{transition:none}
+.lado{position:absolute;inset:0}
+.lado>svg.marco{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lado::before{content:"";position:absolute;inset:7rem .8rem .3rem;border-radius:2rem;box-shadow:0 .8rem 1.8rem rgba(40,22,12,.42)}
+.c{position:absolute;inset:0;padding:4.6rem 3.2rem 3.8rem;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.c.arco{padding-top:8.8rem}
+.sello{position:absolute;left:50%;top:-1rem;width:7rem;margin-left:-3.5rem}
+h1,h2{margin:0;font-weight:400;color:var(--vino)}
+h1{font:400 4.4rem/.95 Gloock,Georgia,serif;text-transform:uppercase}
+h1 i{display:block;font:400 4rem/1 "Great Vibes",cursive;text-transform:none;padding:.05em;color:var(--oro)}
+h2{font-size:5rem;line-height:1.05}
+.oro{background:linear-gradient(105deg,#7a5418,#c9a24e 22%,#f0d992 36%,#a87b2c 52%,#dcbf74 68%,#80591a);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding:.15em .2em;animation:brilla 6s ease-in-out infinite}
+@keyframes brilla{50%{background-position:100% 0}}
+.padres{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:100%;font-size:1.5rem;line-height:1.2}
+.fecha{font:400 2.4rem/1.1 Gloock,Georgia,serif}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:max(44px,4.4rem);padding:0 2rem;border-radius:3rem;border:1.5px solid var(--vino);color:var(--vino);text-decoration:none;font:700 1.6rem/1.1 "Cormorant SC",Georgia,serif}
+.b.si{background:var(--vino);color:#fbf1de}
+.lugar{display:grid;justify-items:center;gap:.3rem}
+.lugar img{height:10.5rem}
+.lugar b{font-size:2rem;color:var(--vino)}
+.hilo{width:12rem;height:1.2rem;stroke:var(--oro);fill:none;stroke-width:1.4}
+.dia{list-style:none;margin:0;padding:0;width:100%;position:relative}
+.dia li{display:grid;grid-template-columns:1fr 3.4rem 1fr;align-items:center;min-height:6.4rem;font-size:1.8rem;line-height:1.1}
+.dia li span:first-child{text-align:right;color:var(--vino)}
+.dia li span:last-child{text-align:left}
+.dia svg{width:3.4rem;height:6.4rem;stroke:var(--oro);fill:#fbf8f1;stroke-width:1.4}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1rem;width:100%;font-size:1.6rem;line-height:1.15}
+.par b{display:block;color:var(--vino)}
+.sep{width:100%;border-top:1px solid rgba(184,146,74,.6)}
+/* pase */
+#vuelta{position:absolute;inset:0;transform-style:preserve-3d}
+#vuelta .lado{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#vuelta .rev{transform:rotateY(180deg)}
+.lugares{display:flex;justify-content:center;gap:.9rem}
+.lugares button{width:max(44px,5.6rem);height:max(44px,5.6rem);border-radius:50%;background:url(../img/sello.webp) center/contain no-repeat;transition:transform .3s,filter .3s,opacity .3s}
+.lugares button[aria-pressed=false]{filter:grayscale(1);opacity:.3;transform:scale(.84)}
+#estampa{position:absolute;left:50%;bottom:9rem;width:12rem;margin-left:-6rem;pointer-events:none;opacity:0}
+.qr{width:17rem;padding:1.2rem;background:#fff;border:1px solid var(--oro)}
+.qr svg{display:block;width:100%;height:auto}
+/* pie */
+#pie{position:absolute;left:0;right:0;bottom:0;height:60px;display:grid;place-items:center;font-size:18px;color:#2e2018;z-index:10}
+#nav{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;width:min(100%,38rem);text-align:center}
+#nav button{height:52px;font:400 34px/1 Georgia,serif}
+#pista{font-size:27px;padding:.1em .3em}
+#otra{position:absolute;right:10px;top:8px;z-index:11;min-height:44px;padding:0 8px;font-size:15px;text-decoration:underline;color:#2e2018}
+@media (max-height:760px){#otra{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.petalo{display:none}}
+</style>
+</head>
+<body>
+<div id="luz"></div>
+<main id="mesa">
+  <button id="sobre" type="button" aria-label="Voltear el sobre">
+    <span id="giro">
+      <span class="dorso" id="dorso">
+        <img class="fondo" src="../img/sobre-atras.webp" alt="">
+        <img class="abierta" id="abierta" src="../img/sobre-atras.webp" alt="">
+        <span class="ranura" id="ranura"></span>
+        <img src="../img/sobre-frente.webp" alt="">
+        <img class="cerrada" id="cerrada" src="../img/solapa.webp" alt="">
+        <span class="lacre" id="lacre"><i></i><i></i></span>
+      </span>
+      <span class="cara">
+        <span class="papel">
+          <svg class="matasello" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="40" cy="40" r="30"/><circle cx="40" cy="40" r="20"/><path d="M4 30q8-5 16 0t16 0 16 0 16 0M4 38q8-5 16 0M60 38q8-5 16 0M4 50q8-5 16 0t16 0 16 0 16 0"/><text x="40" y="44" text-anchor="middle" font-size="10" font-family="Georgia,serif" fill="currentColor" stroke="none">16 OCT</text></svg>
+          <span class="timbre"></span>
+          <span class="para mano"><small><span class="escribe">Para la</span></small><span class="escribe">Familia Ríos Montoya</span></span>
+        </span>
+      </span>
+    </span>
+  </button>
+
+  <div id="baraja" aria-live="polite">
+    <article class="t" data-n="La invitación"><div class="lado" data-arco><div class="c arco">
+      <img class="sello" src="../img/sello.webp" alt="">
+      <div class="sc">Con la bendición de nuestros padres</div>
+      <div class="padres sc"><div>Arturo Villaseñor<br>Lucía Montes</div><div>Javier Arriaga<br>Elena Castellanos</div></div>
+      <h1>Renata<i>&amp;</i>Emilio</h1>
+      <div class="sc">Tenemos el honor de invitarles<br>a celebrar nuestro matrimonio</div>
+      <div class="fecha">16 de octubre de 2027</div>
+      <img src="../img/iglesia.webp" alt="" style="height:10.5rem">
+      <div class="sc">San Miguel de Allende, Guanajuato</div>
+    </div></div></article>
+
+    <article class="t" data-n="Los lugares"><div class="lado"><div class="c">
+      <h2 class="mano oro">Dónde</h2>
+      <div class="lugar"><img src="../img/iglesia.webp" alt=""><b class="sc">Parroquia de Santa Elena</b><span>Ceremonia, 5:00 p. m.</span><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=San+Miguel+de+Allende%2C+Guanajuato">Cómo llegar</a></div>
+      <svg class="hilo" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6h44l14-4 14 4h44M46 6l14 4 14-4"/></svg>
+      <div class="lugar"><img src="../img/salon.webp" alt=""><b class="sc">Jardín Los Encinos</b><span>Recepción, 7:00 p. m.</span><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=San+Miguel+de+Allende%2C+Guanajuato">Cómo llegar</a></div>
+    </div></div></article>
+
+    <article class="t" data-n="El día"><div class="lado"><div class="c">
+      <h2 class="mano oro">Nuestro día</h2>
+      <ol class="dia" id="dia"></ol>
+      <div><div class="mano" style="font-size:3.2rem;line-height:1.1;color:var(--vino)" id="faltan"></div></div>
+      <a class="b" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Boda+de+Renata+y+Emilio&dates=20271016T230000Z/20271017T080000Z&location=San+Miguel+de+Allende">Guardar en mi calendario</a>
+    </div></div></article>
+
+    <article class="t" data-n="Con cariño"><div class="lado"><div class="c">
+      <h2 class="mano oro">Con cariño</h2>
+      <div class="par"><div><b class="sc">Velación</b>Teresa y Manuel Ortega</div><div><b class="sc">Anillos</b>Paula y Diego Rivas</div><div><b class="sc">Arras</b>Carmen y Luis Herrera</div><div><b class="sc">Lazo</b>Andrea y Tomás Salgado</div></div>
+      <div class="sep"></div>
+      <div><b class="sc" style="font-size:2.1rem;color:var(--vino)">Vestimenta formal</b><br>Reservamos el blanco para la novia</div>
+      <div class="sep"></div>
+      <div><b class="sc" style="font-size:2.1rem;color:var(--vino)">Lluvia de sobres</b><br>Tu presencia es nuestro mejor regalo</div>
+      <img src="../img/flores.webp" alt="" style="height:12rem;margin-bottom:-1rem;transform:rotate(14deg)">
+    </div></div></article>
+
+    <article class="t" data-n="Su pase"><div id="vuelta">
+      <div class="lado"><div class="c" id="pedir">
+        <h2 class="mano oro">Su lugar</h2>
+        <div><b class="sc" style="font-size:2.2rem;color:var(--vino)">Familia Ríos Montoya</b><br>Renata y Emilio les reservaron</div>
+        <div style="font:400 6.4rem/.9 Gloock,Georgia,serif;color:var(--vino)">4<div class="sc" style="font-size:2rem;line-height:1.4">lugares</div></div>
+        <div>¿Cuántos nos acompañan?<div class="lugares" id="lugares" style="margin-top:.9rem"></div></div>
+        <button class="b si" id="confirmar" type="button"></button>
+        <button class="b" id="no" type="button" style="border-color:transparent;margin-top:-1.4rem">No podremos asistir</button>
+        <img id="estampa" src="../img/sello.webp" alt="">
+      </div></div>
+      <div class="lado rev" inert><div class="c">
+        <h2 class="mano oro" id="graciasT">Los esperamos</h2>
+        <div><b class="sc" style="font-size:2.2rem;color:var(--vino)">Familia Ríos Montoya</b><br><span id="graciasN"></span></div>
+        <div class="qr" id="qr"><svg viewBox="0 0 17 17" role="img" aria-label="Código QR de ejemplo" data-w="17" data-h="17" class="segno"><path class="qrline" stroke="#3a2a26" d="M0 0.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-17 1h1m5 0h1m5 0h2m1 0h2m-17 1h1m1 0h3m1 0h1m1 0h3m1 0h4m-16 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m-17 1h1m1 0h3m1 0h1m2 0h1m3 0h1m2 0h1m-17 1h1m5 0h1m2 0h1m1 0h1m1 0h3m-16 1h7m1 0h2m1 0h4m-7 1h7m1 0h1m-17 1h1m1 0h1m1 0h4m1 0h2m1 0h3m-14 1h3m3 0h2m1 0h1m-11 1h1m1 0h2m3 0h1m1 0h3m3 0h2m-14 1h4m2 0h2m1 0h2m2 0h1m-17 1h1m7 0h4m1 0h1m2 0h1m-15 1h1m5 0h1m2 0h1m1 0h1m1 0h2m-17 1h5m1 0h2m1 0h2m1 0h2m-13 1h5m1 0h3m1 0h1m1 0h1m-14 1h6m1 0h1m2 0h1m1 0h1m2 0h1"/></svg></div>
+        <div id="graciasP">Muestren este pase en la entrada.<br>Código de ejemplo.</div>
+        <button class="b" id="cambiar" type="button">Cambiar respuesta</button>
+      </div></div>
+    </div></article>
+  </div>
+</main>
+<div id="pie">
+  <div class="mano" id="pista">Toca el sobre</div>
+  <nav id="nav" hidden aria-label="Tarjetas"><button type="button" id="ant" aria-label="Tarjeta anterior">‹</button><span class="sc" id="cual"></span><button type="button" id="sig" aria-label="Tarjeta siguiente">›</button></nav>
+</div>
+<button id="otra" type="button" hidden>Guardar en el sobre</button>
+
+<script>
+{
+const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+// Anima y deja el resultado puesto
+const mover = async (el, k, ms, ease = 'cubic-bezier(.3,.7,.3,1)', delay = 0) => {
+  const a = el.animate(k, { duration: quieto ? 1 : ms, delay: quieto ? 0 : delay, easing: ease, fill: 'both' });
+  await a.finished; a.commitStyles(); a.cancel();
+};
+
+// Marco dorado de cada tarjeta
+const recta = 'M0 18A18 18 0 0 0 18 0H322A18 18 0 0 0 340 18V562A18 18 0 0 0 322 580H18A18 18 0 0 0 0 562Z';
+const arco = 'M0 78A18 18 0 0 0 18 60H92C110 60 112 20 134 20H206C228 20 230 60 248 60H322A18 18 0 0 0 340 78V562A18 18 0 0 0 322 580H18A18 18 0 0 0 0 562Z';
+document.querySelectorAll('.lado').forEach((l, i) => {
+  const d = 'arco' in l.dataset ? arco : recta, r = (c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
+  l.insertAdjacentHTML('afterbegin', `<svg class="marco" viewBox="0 0 340 580" aria-hidden="true"><defs><pattern id="p${i}" patternUnits="userSpaceOnUse" width="340" height="580"><image href="../img/papel.webp" width="340" height="580" preserveAspectRatio="xMidYMid slice"/></pattern><clipPath id="k${i}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#p${i})"/><g clip-path="url(#k${i})" fill="none">${r('#6b4a33', 30)}${r('#cda75a', 26)}${r('#fbfaf6', 22)}</g></svg>`);
+});
+const ic = ['<path d="M17 14v-8M13 10h8M9 32v-12l8-6 8 6v12zM15 32v-6h4v6"/>', '<path d="M9 12h7c0 7-1 10-3.500 10S9 19 9 12zM12.500 22v9M9 31h7M18 12h7c0 7-1 10-3.500 10S18 19 18 12zM21.500 22v9M18 31h7"/>', '<circle cx="17" cy="22" r="9"/><circle cx="17" cy="22" r="5"/>', '<path d="M13 29V13l11-3v16"/><circle cx="10.500" cy="29" r="3"/><circle cx="21.500" cy="26" r="3"/>'];
+$('dia').innerHTML = [['5:00 p. m.', 'Ceremonia'], ['7:00 p. m.', 'Recepción'], ['8:30 p. m.', 'Cena'], ['10:00 p. m.', 'Vals y baile']].map(([h, t], i) => `<li><span class="sc">${h}</span><svg viewBox="0 0 34 64" aria-hidden="true"><g transform="translate(0,10)">${ic[i]}</g>${i < 3 ? '<path d="M17 50v14"/>' : ''}</svg><span>${t}</span></li>`).join('');
+const dias = Math.ceil((new Date('2027-10-16T17:00:00-06:00') - Date.now()) / 864e5);
+$('faltan').textContent = dias > 0 ? `Faltan ${dias} días` : '¡Llegó el gran día!';
+if (!quieto) for (let i = 0; i < 9; i++) {
+  const p = document.createElement('i'); p.className = 'petalo';
+  p.style.cssText = `left:${(i * 37 + 6) % 100}%;animation-duration:${11 + i * 1.7}s;animation-delay:${-i * 3.1}s;scale:${.6 + i % 4 * .16}`;
+  document.body.append(p);
+}
+
+// ---------- Sobre ----------
+const cartas = [...document.querySelectorAll('#baraja .t')], copia = cartas[0].cloneNode(true);
+copia.setAttribute('aria-hidden', 'true');
+copia.querySelectorAll('[id]').forEach(e => { e.id = 'x' + e.id; });
+copia.querySelectorAll('[fill^="url"],[clip-path^="url"]').forEach(e => { for (const a of ['fill', 'clip-path']) { const v = e.getAttribute(a); if (v?.startsWith('url')) e.setAttribute(a, v.replace('#', '#x')); } });
+$('ranura').append(copia);
+let paso = 0, ocupado = false;
+const pista = async t => { await mover($('pista'), { opacity: [1, 0] }, 200); $('pista').textContent = t; mover($('pista'), { opacity: [0, 1] }, 400); };
+document.querySelectorAll('.escribe').forEach((e, i) => mover(e, { clipPath: ['inset(0 100% 0 0)', 'inset(0 -5% 0 0)'] }, 500 + i * 1300, 'ease-in-out', 500 + i * 500));
+
+$('sobre').addEventListener('click', async () => {
+  if (ocupado) return; ocupado = true;
+  if (paso === 0) {
+    paso = 1; pista('Rompe el sello');
+    await mover($('giro'), [{ transform: 'rotateY(180deg)' }, { transform: 'translateY(-3rem) rotateY(80deg) rotateZ(-3deg)', offset: .5 }, { transform: 'rotateY(0deg)' }], 1300, 'ease-in-out');
+    $('lacre').classList.add('late'); $('sobre').setAttribute('aria-label', 'Romper el sello y abrir'); ocupado = false; return;
+  }
+  // rompe el sello
+  $('lacre').classList.remove('late'); mover($('pista'), { opacity: [1, 0] }, 300);
+  const [a, b] = $('lacre').children;
+  await mover($('lacre'), { transform: ['scale(1)', 'scale(.93)', 'scale(1.03) rotate(-2deg)', 'scale(1)'] }, 260);
+  mover(a, { transform: ['none', 'translate(-1rem,-1rem) rotate(-14deg)', 'translate(-7rem,34rem) rotate(-130deg)'], opacity: [1, 1, 0] }, 1000, 'ease-in');
+  mover(b, { transform: ['none', 'translate(1rem,-.6rem) rotate(12deg)', 'translate(8rem,34rem) rotate(150deg)'], opacity: [1, 1, 0] }, 1050, 'ease-in');
+  // levanta la solapa y baja el sobre
+  mover($('sobre'), { transform: ['none', 'translateY(12rem)'] }, 1400, 'ease-in-out', 250);
+  await mover($('cerrada'), { transform: ['perspective(90rem) rotateX(0deg)', 'perspective(90rem) rotateX(90deg)'] }, 480, 'ease-in', 250);
+  $('cerrada').style.visibility = 'hidden';
+  await mover($('abierta'), { transform: ['perspective(90rem) rotateX(-90deg)', 'perspective(90rem) rotateX(0deg)'] }, 620, 'cubic-bezier(.2,.8,.3,1.2)');
+  // sale la tarjeta
+  await mover(copia, { transform: ['translateY(0) scale(.86)', 'translateY(-27rem) scale(.86)'] }, 1500, 'cubic-bezier(.45,.05,.3,1)');
+  const de = copia.getBoundingClientRect(), B = $('baraja').getBoundingClientRect();
+  $('baraja').classList.add('lista'); copia.style.visibility = 'hidden';
+  cartas.forEach((c, i) => { c.classList.add('sin'); c.style.zIndex = 9 - i; c.style.opacity = i ? 0 : 1; });
+  mover($('sobre'), { transform: ['translateY(12rem)', 'translateY(75rem) rotate(-7deg)'] }, 1100, 'ease-in');
+  await mover(cartas[0], { transform: [`translate(${de.left - B.left}px,${de.top - B.top}px) scale(${de.width / B.width})`, 'translate(0px,0px) scale(1)'], transformOrigin: ['0 0', '0 0'] }, 1000);
+  $('sobre').style.visibility = 'hidden';
+  cartas.forEach(c => { c.style.transformOrigin = ''; c.style.opacity = 1; });
+  acomodar(); await new Promise(r => setTimeout(r, 30)); cartas.forEach(c => c.classList.remove('sin'));
+  $('pista').hidden = true; $('nav').hidden = $('otra').hidden = false; ocupado = false;
+  if (!quieto) mover(cartas[0], { transform: ['none', 'translateX(-3.4rem) rotate(-3deg)', 'none'] }, 900, 'ease-in-out', 700); // enseña que se desliza
+});
+$('otra').addEventListener('click', () => location.reload());
+
+// ---------- Tarjetas ----------
+let orden = [...cartas];
+const pose = ['none', 'translate(.7rem,.7rem) rotate(1.6deg)', 'translate(-.6rem,1.1rem) rotate(-1.8deg)', 'translate(.3rem,1.3rem) rotate(.8deg)', 'translate(0,1.4rem) rotate(-.6deg)'];
+const acomodar = () => {
+  orden.forEach((c, i) => { c.style.zIndex = 9 - i; c.style.transform = pose[i]; c.inert = i > 0; });
+  $('cual').textContent = `${orden[0].dataset.n}, ${cartas.indexOf(orden[0]) + 1} de ${cartas.length}`;
+};
+const pasar = async (s, desde = 'none') => {
+  if (ocupado) return; ocupado = true;
+  const sale = `translate(${s * 40}rem,-2rem) rotate(${s * 16}deg)`;
+  if (s < 0) { // la de arriba vuela a la izquierda y vuelve al fondo
+    const c = orden.shift(); orden.push(c); c.classList.add('sin');
+    await mover(c, { transform: [desde, sale] }, 300, 'ease-in');
+    acomodar(); c.style.transform = sale; mover(c, { transform: [sale, pose[4]] }, 420).then(() => c.classList.remove('sin'));
+  } else { // la del fondo regresa arriba
+    const t = orden[0]; const c = orden.pop(); orden.unshift(c); c.classList.add('sin');
+    if (desde !== 'none') t.style.transform = desde;
+    const entra = `translate(-40rem,-2rem) rotate(-16deg)`;
+    await mover(c, { transform: [pose[4], entra] }, 260, 'ease-in');
+    acomodar(); await mover(c, { transform: [entra, 'none'] }, 460); c.classList.remove('sin');
+  }
+  ocupado = false;
+};
+$('sig').addEventListener('click', () => pasar(-1)); $('ant').addEventListener('click', () => pasar(1));
+addEventListener('keydown', e => { if ($('nav').hidden) return; if (e.key === 'ArrowRight') pasar(-1); if (e.key === 'ArrowLeft') pasar(1); });
+let g = null;
+$('baraja').addEventListener('pointerdown', e => { if (!ocupado && !$('nav').hidden && e.isPrimary) g = { x: e.clientX, y: e.clientY, d: 0, c: orden[0] }; });
+addEventListener('pointermove', e => {
+  if (!g || !e.isPrimary) return; g.d = e.clientX - g.x;
+  if (Math.abs(g.d) > 6) { g.c.classList.add('sin'); g.c.style.transform = `translate(${g.d}px,${(e.clientY - g.y) * .25}px) rotate(${g.d * .045}deg)`; }
+});
+const suelta = () => {
+  if (!g) return; const { d, c } = g, t = c.style.transform; g = null; c.classList.remove('sin');
+  if (Math.abs(d) > 55) { pasar(d < 0 ? -1 : 1, t); const no = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener('click', no, true); setTimeout(() => removeEventListener('click', no, true), 60); }
+  else c.style.transform = 'none';
+};
+addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta);
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// ---------- Pase: el anfitrión asigna el máximo; la familia solo dice cuántos van ----------
+const PASES = 4; let van = PASES;
+const pintar = () => {
+  [...$('lugares').children].forEach((b, i) => b.setAttribute('aria-pressed', i < van));
+  $('confirmar').textContent = van === 1 ? 'Confirmar 1 lugar' : `Confirmar ${van} lugares`;
+};
+for (let i = 1; i <= PASES; i++) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', i === 1 ? '1 persona' : `${i} personas`); b.onclick = () => { van = i; pintar(); }; $('lugares').append(b); }
+pintar();
+const [frente, reverso] = $('vuelta').children;
+const responder = async va => {
+  if (ocupado) return; ocupado = true;
+  $('graciasT').textContent = va ? 'Los esperamos' : 'Los extrañaremos';
+  $('graciasN').textContent = va ? (van === 1 ? 'Pase para 1 persona' : `Pase para ${van} personas`) : 'Gracias por avisarnos';
+  $('qr').hidden = $('graciasP').hidden = !va;
+  if (va) {
+    await mover($('estampa'), { transform: ['translateY(-14rem) scale(2.6) rotate(-30deg)', 'none'], opacity: [0, 1] }, 420, 'cubic-bezier(.6,0,.9,.5)');
+    mover($('vuelta'), { transform: ['none', 'translateY(.8rem) scale(.985)', 'none'] }, 260);
+    navigator.vibrate?.(30);
+    if (!quieto) lluvia();
+    await new Promise(r => setTimeout(r, quieto ? 0 : 650));
+  }
+  await mover($('vuelta'), [{ transform: 'rotateY(0deg)' }, { transform: 'scale(.92) rotateY(90deg)', offset: .5 }, { transform: 'rotateY(180deg)' }], 1000, 'ease-in-out');
+  $('estampa').style.opacity = 0; frente.inert = true; reverso.inert = false; ocupado = false;
+};
+$('confirmar').addEventListener('click', () => responder(true)); $('no').addEventListener('click', () => responder(false));
+$('cambiar').addEventListener('click', async () => {
+  if (ocupado) return; ocupado = true;
+  await mover($('vuelta'), { transform: ['rotateY(180deg)', 'rotateY(0deg)'] }, 800, 'ease-in-out');
+  frente.inert = false; reverso.inert = true; ocupado = false;
+});
+const lluvia = () => {
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('i'), x = (Math.random() - .5) * 90, y = -20 - Math.random() * 45;
+    p.className = 'petalo'; p.style.cssText = 'left:50%;top:62%;animation:none;z-index:20'; document.body.append(p);
+    p.animate({ transform: ['translate(0,0)', `translate(${x * .8}vw,${y}vh) rotate(${x * 8}deg)`, `translate(${x}vw,50vh) rotate(${x * 16}deg)`], opacity: [1, 1, 0] }, { duration: 1900 + Math.random() * 1200, easing: 'cubic-bezier(.2,.7,.5,1)' }).finished.then(() => p.remove());
+  }
+};
+}
+</script>
+</body>
+</html>
