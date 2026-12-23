@@ -18,6 +18,7 @@ Pruebas: `node --test herramientas/armar.test.mjs`
 
 | Página | Quién la usa |
 |---|---|
+| `/estudio.html` | El estudio, con su clave: ve todas las bodas, cambia fecha límite y lugares, da enlaces nuevos |
 | `/boda/anfitrion.html#CLAVE` | Los novios: agregan familias, asignan pases, mandan el enlace y ven respuestas |
 | `/boda/?c=CÓDIGO` | Cada familia: ve sus lugares y confirma |
 | `anfitrion.html#demo` | Ejemplo para enseñar a clientes. No guarda nada |

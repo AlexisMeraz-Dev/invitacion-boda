@@ -35,10 +35,11 @@ export async function onRequest({ request, env, params }) {
     try { cuerpo = await request.json(); } catch { return falla('datos_invalidos'); }
     if (!cuerpo || typeof cuerpo !== 'object') return falla('datos_invalidos');
   }
-  const clave = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  let clave = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  try { clave = decodeURIComponent(clave); } catch { return falla('sin_permiso', 401); }
   try {
     if (zona === 'invitacion' && id && !extra) return await invitado(env.DB, metodo, id, cuerpo);
-    if (zona === 'eventos' && !id && metodo === 'POST') return await crearEvento(env, clave, cuerpo);
+    if (zona === 'eventos') return await estudio(env, metodo, clave, id, extra, cuerpo);
     if (zona === 'familias' && !extra) {
       const ev = clave && await env.DB.prepare('SELECT id, nombre, limite, tope, sitio FROM eventos WHERE clave_hash = ?').bind(await hash(clave)).first();
       if (!ev) return falla('sin_permiso', 401);
@@ -66,23 +67,41 @@ async function invitado(db, metodo, codigo, { asistiran }) {
   const f = await leer(db, codigo);
   return f ? json({ ...f, abierta: !!f.abierta }) : falla('no_existe', 404);
 }
-const leer = (db, codigo) => db.prepare(`SELECT f.nombre, f.pases, f.asistiran, e.sitio, e.limite >= ${HOY} AS abierta
+const leer = (db, codigo) => db.prepare(`SELECT f.nombre, f.pases, f.asistiran, e.sitio, e.limite, e.limite >= ${HOY} AS abierta
   FROM familias f JOIN eventos e ON e.id = f.evento_id WHERE f.codigo = ?`).bind(codigo).first();
 
 // ---------- Estudio ----------
-async function crearEvento(env, clave, c) {
+async function estudio(env, metodo, clave, id, extra, c) {
   if (!env.ADMIN_CLAVE || env.ADMIN_CLAVE.length < 20) return falla('falta_admin_clave', 503);
   if (await hash(clave) !== await hash(env.ADMIN_CLAVE)) return falla('sin_permiso', 401);
+  const db = env.DB;
+  await db.batch(TABLAS.map(t => db.prepare(t)));
+  if (metodo === 'GET' && !id) return eventos(db);
+  if (metodo === 'POST' && id && extra === 'enlace') { // enlace nuevo: el anterior deja de abrir el panel
+    const nueva = azar(28), r = await db.prepare('UPDATE eventos SET clave_hash = ? WHERE id = ?').bind(await hash(nueva), Number(id)).run();
+    return r.meta.changes ? json({ clave: nueva }) : falla('no_existe', 404);
+  }
+  if (extra || !(metodo === 'POST' && !id || metodo === 'PATCH' && id)) return falla('no_existe', 404);
   const nombre = texto(c.nombre, 80), sitio = c.sitio ?? ''; // sitio = carpeta de la boda
   if (typeof sitio !== 'string' || !/^[a-z0-9-]{0,40}$/.test(sitio)) return falla('datos_invalidos');
   if (!nombre || !/^\d{4}-\d{2}-\d{2}$/.test(c.limite) || isNaN(Date.parse(c.limite)) || !entero(c.tope, 1, 2000)) return falla('datos_invalidos');
-  await env.DB.batch(TABLAS.map(t => env.DB.prepare(t)));
+  if (metodo === 'PATCH') { // el total no puede quedar por debajo de los pases ya asignados
+    const r = await db.prepare(`UPDATE eventos SET nombre = ?1, limite = ?2, tope = ?3
+      WHERE id = ?4 AND (SELECT COALESCE(SUM(pases), 0) FROM familias WHERE evento_id = ?4) <= ?3`).bind(nombre, c.limite, c.tope, Number(id)).run();
+    if (r.meta.changes) return eventos(db);
+    return await db.prepare('SELECT 1 FROM eventos WHERE id = ?').bind(Number(id)).first() ? falla('tope_bajo', 409) : falla('no_existe', 404);
+  }
   const nueva = azar(28);
-  const r = await env.DB.prepare(`INSERT INTO eventos (nombre, limite, tope, clave_hash, sitio)
+  const r = await db.prepare(`INSERT INTO eventos (nombre, limite, tope, clave_hash, sitio)
     SELECT ?1, ?2, ?3, ?4, ?5 WHERE ?5 = '' OR NOT EXISTS (SELECT 1 FROM eventos WHERE sitio = ?5)`).bind(nombre, c.limite, c.tope, await hash(nueva), sitio).run();
   if (!r.meta.changes) return falla('sitio_ocupado', 409);
   return json({ clave: nueva }, 201); // solo se muestra esta vez
 }
+
+// Solo números por evento: el estudio no ve nombres ni teléfonos de invitados
+const eventos = async db => json({ eventos: (await db.prepare(`SELECT e.id, e.nombre, e.limite, e.tope, e.sitio, COUNT(f.id) AS familias,
+  COALESCE(SUM(f.pases), 0) AS asignados, COALESCE(SUM(f.asistiran), 0) AS confirmados, COALESCE(SUM(CASE WHEN f.asistiran IS NULL THEN f.pases END), 0) AS pendientes
+  FROM eventos e LEFT JOIN familias f ON f.evento_id = e.id GROUP BY e.id ORDER BY e.limite DESC, e.id DESC`).all()).results });
 
 // ---------- Anfitrión ----------
 async function anfitrion(db, metodo, ev, id, c) {

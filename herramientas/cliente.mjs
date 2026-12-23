@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const OBLIGATORIOS = ['novia', 'novio', 'fecha', 'horaCeremonia', 'horaRecepcion', 'lugarCeremonia', 'mapaCeremonia', 'lugarRecepcion', 'mapaRecepcion', 'ciudad', 'confirmarAntes'];
 const OPCIONALES = ['padreNovia', 'madreNovia', 'padreNovio', 'madreNovio', 'padVelacion', 'padAnillos', 'padArras', 'padLazo', 'vestimenta', 'vestimentaNota', 'regalos', 'regalosNota', 'regalosLink'];
 const OTROS = ['zonaHoraria', 'lugares', 'musica', 'fotoEncuadre'];
-const RESERVADOS = ['img', 'api', 'anfitrion', 'entrada', 'functions'];
+const RESERVADOS = ['img', 'api', 'anfitrion', 'estudio', 'entrada', 'functions'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const esFecha = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);

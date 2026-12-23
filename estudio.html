@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Estudio</title>
+<!-- Zona del estudio: todas las bodas, sus fechas, sus lugares y el enlace de cada panel.
+     #demo = ejemplo sin guardar nada -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Cormorant+Garamond:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--vino:#6b4a33;--ink:#33241f;--soft:#69574f;--oro:#b8924a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#b4a998 url(img/piedra.webp) center top/cover fixed;color:var(--ink);font:600 18px/1.35 "Cormorant Garamond",Georgia,serif}
+main{max-width:620px;margin:0 auto;padding:18px 14px 60px;display:grid;gap:14px}
+section,.fam{background:#fbf8f2;border-radius:6px;padding:18px 16px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #cda75a,0 6px 14px rgba(40,22,12,.22)}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;color:var(--vino);margin:0;line-height:1.1}
+h1{font-size:30px}h2{font-size:22px;margin-bottom:10px}
+p{margin:4px 0 0;color:var(--soft)}
+[hidden]{display:none!important}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;text-align:center}
+.nums b{display:block;font:400 30px/1 Gloock,Georgia,serif;color:var(--vino)}
+.nums span{font-size:15px;color:var(--soft)}
+.barra{height:12px;border-radius:9px;background:#e4dacb;overflow:hidden;display:flex;margin-top:12px}
+.barra i{background:#4f7048;transition:width .5s}.barra i+i{background:#d3b06a}
+form{display:grid;gap:10px}
+label{display:grid;gap:3px;color:var(--soft);font-size:16px}
+input,select{font:inherit;font-size:18px;color:var(--ink);width:100%;min-height:46px;padding:6px 12px;border:1px solid #bba98f;border-radius:6px;background:#fff}
+button,.b{font:inherit;min-height:46px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--vino);background:none;color:var(--vino);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.si{background:var(--vino);color:#fbf1de}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.paso{display:flex;align-items:center;gap:10px}
+.paso button{width:46px;padding:0;font-size:24px;flex:none}
+.paso b{font:400 26px/1 Gloock,Georgia,serif;min-width:32px;text-align:center;color:var(--vino)}
+.fam{display:grid;gap:10px}
+.fam header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fam h3{margin:0;font-size:21px;line-height:1.15;overflow-wrap:anywhere;flex:1 1 170px}
+.acc{display:flex;flex-wrap:wrap;gap:8px}.acc .si{flex:1 1 170px}
+.quitar{border-color:transparent;text-decoration:underline;padding:6px 8px}
+#aviso{position:sticky;bottom:12px;z-index:5;background:#33241f;color:#fff;border-radius:8px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.fam form{border-top:1px solid #d9c7a3;padding-top:12px}
+.nuevo{background:#f3e8cf;border-radius:6px;padding:12px;display:grid;gap:8px}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Estudio</h1>
+    <p id="sub">Escribe tu clave para ver las bodas.</p>
+    <form id="entrar" style="margin-top:12px">
+      <input type="text" name="username" value="estudio" autocomplete="username" hidden>
+      <label>Clave del estudio<input id="clave" type="password" autocomplete="current-password" required></label>
+      <button class="si">Entrar</button>
+    </form>
+  </section>
+  <div id="lista" style="display:grid;gap:12px"></div>
+  <section id="ayuda" hidden><h2>Agregar una boda</h2><p>Publica su carpeta y abre <b>/carpeta-de-la-boda/anfitrion.html#nuevo</b>. Al crearla aparecerá aquí.</p></section>
+  <div id="aviso" role="status" hidden></div>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i), DEMO = location.hash === '#demo';
+const MSJ = { sin_base: 'Falta conectar la base de datos en Cloudflare.', falta_admin_clave: 'Falta la clave ADMIN_CLAVE en Cloudflare, de 20 letras o más.', sin_permiso: 'La clave no es correcta.', datos_invalidos: 'Revisa los datos.', tope_bajo: 'Ya hay más pases asignados que ese total. Los novios deben bajar pases primero.', no_existe: 'Esa boda ya no existe.', error: 'No se pudo completar. Revisa tu conexión.' };
+let clave = '', bodas = [], reloj, ocupado = false;
+const enlaces = {}, abiertas = new Set(); // enlaces nuevos: solo se ven mientras la página está abierta
+const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => $('aviso').hidden = true, 6000); };
+const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
+const fecha = s => new Date(s + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const caja = [{ id: 1, nombre: 'Boda de Renata y Emilio', limite: '2027-09-16', tope: 120, sitio: 'renata-y-emilio', familias: 31, asignados: 104, confirmados: 67, pendientes: 29 }, { id: 2, nombre: 'Boda de Lucía y Mateo', limite: '2027-05-02', tope: 80, sitio: 'lucia-y-mateo', familias: 0, asignados: 0, confirmados: 0, pendientes: 0 }];
+const demo = (m, ruta, c) => {
+  const b = caja.find(x => x.id === parseInt(ruta));
+  if (ruta.endsWith('/enlace')) return { clave: 'ejemplo-de-enlace-nuevo' };
+  if (m === 'PATCH') { if (c.tope < b.asignados) throw 'tope_bajo'; Object.assign(b, c); }
+  return { eventos: structuredClone(caja) };
+};
+const pedir = async (m, ruta = '', c) => {
+  if (DEMO) return demo(m, ruta, c);
+  let r, d;
+  try { r = await fetch('/api/eventos' + (ruta && '/' + ruta), { method: m, headers: { Authorization: 'Bearer ' + encodeURIComponent(clave), 'Content-Type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(c || {}) }); d = await r.json(); }
+  catch { throw 'error'; }
+  if (!r.ok) throw d.error; return d;
+};
+const hacer = async (...a) => {
+  if (ocupado) return; ocupado = true;
+  try { const d = await pedir(...a); if (d.eventos) bodas = d.eventos; return d; }
+  catch (e) { aviso(MSJ[e] || MSJ.error); } finally { ocupado = false; }
+};
+const copiar = async t => { try { await navigator.clipboard.writeText(t); aviso('Enlace copiado.'); } catch { prompt('Copia el enlace:', t); } };
+
+const num = (n, t) => el('div', {}, el('b', { textContent: n }), el('span', { textContent: t }));
+const campo = (t, p) => el('label', {}, t, el('input', { required: true, ...p }));
+function pintar() {
+  $('entrar').hidden = true; $('ayuda').hidden = false;
+  $('sub').textContent = bodas.length ? `${bodas.length} ${bodas.length === 1 ? 'boda' : 'bodas'}` : 'Aún no hay bodas.';
+  $('lista').replaceChildren(...bodas.map(b => {
+    const form = el('form', { hidden: !abiertas.has(b.id) },
+      campo('Nombre', { name: 'nombre', value: b.nombre, maxLength: 80 }), campo('Último día para confirmar', { name: 'limite', type: 'date', value: b.limite }),
+      campo('Lugares en total', { name: 'tope', type: 'number', min: 1, max: 2000, inputMode: 'numeric', value: b.tope }), el('button', { className: 'si', textContent: 'Guardar cambios' }));
+    form.onsubmit = async e => {
+      e.preventDefault(); const f = new FormData(form);
+      if (await hacer('PATCH', String(b.id), { nombre: f.get('nombre').trim(), limite: f.get('limite'), tope: +f.get('tope') })) { abiertas.delete(b.id); pintar(); aviso('Cambios guardados.'); }
+    };
+    const cambiar = el('button', { type: 'button', textContent: 'Cambiar fecha o lugares', onclick: () => { form.hidden = !form.hidden; form.hidden ? abiertas.delete(b.id) : abiertas.add(b.id); } });
+    const enlace = el('button', { type: 'button', textContent: 'Dar enlace nuevo', onclick: async () => {
+      if (!DEMO && !confirm(`${b.nombre}: el enlace actual del panel dejará de funcionar. Las invitaciones ya enviadas siguen igual. ¿Continuar?`)) return;
+      const d = await hacer('POST', b.id + '/enlace'); if (d) { enlaces[b.id] = new URL(`${b.sitio ? '/' + b.sitio : ''}/anfitrion.html#${d.clave}`, DEMO ? 'https://tusitio.com' : location.origin).href; pintar(); }
+    } });
+    const nuevo = enlaces[b.id] && el('div', { className: 'nuevo' }, 'Enlace nuevo del panel. Cópialo ahora: no se vuelve a mostrar.', el('input', { readOnly: true, value: enlaces[b.id], ariaLabel: 'Enlace nuevo del panel' }), el('button', { type: 'button', className: 'si', textContent: 'Copiar enlace', onclick: () => copiar(enlaces[b.id]) }));
+    return el('article', { className: 'fam' }, el('h3', { textContent: b.nombre }), el('p', { style: 'margin:0', textContent: `Confirmar hasta el ${fecha(b.limite)}. ${b.familias} ${b.familias === 1 ? 'familia' : 'familias'}, ${b.tope} lugares en total.` }),
+      el('div', { className: 'nums', style: 'margin:0' }, num(b.asignados, 'asignados'), num(b.confirmados, 'confirmados'), num(b.pendientes, 'sin responder'), num(b.tope - b.asignados, 'libres')),
+      el('div', { className: 'acc' }, cambiar, enlace), ...(nuevo ? [nuevo] : []), form);
+  }));
+}
+$('entrar').onsubmit = async e => { e.preventDefault(); clave = $('clave').value; if (await hacer('GET')) { $('clave').value = ''; pintar(); } };
+if (DEMO) hacer('GET').then(pintar);
+}
+</script>
+</body>
+</html>

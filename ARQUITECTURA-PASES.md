@@ -38,7 +38,7 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 
 | Tabla | Campos |
 |---|---|
-| `eventos` | id, nombre, limite, tope, clave_hash (la clave no se guarda), creado |
+| `eventos` | id, nombre, limite, tope, sitio (carpeta de la boda), clave_hash (la clave no se guarda), creado |
 | `familias` | id, evento_id, codigo, nombre, telefono, pases, asistiran (vacío = sin responder, 0 = no asiste), respondio |
 | `entradas` (pendiente) | id (lo genera el escáner), familia_id, personas, hora, dispositivo, anulada |
 | `cambios` (pendiente) | familia_id, quién, qué cambió, hora |
@@ -53,6 +53,8 @@ Los enlaces se mandan por WhatsApp con un botón que abre el mensaje ya escrito.
 | `GET /api/invitacion/:codigo` | Invitado | Nombre, pases y respuesta actual. Nunca el teléfono |
 | `POST /api/invitacion/:codigo` | Invitado | `{asistiran}`, de 0 a sus pases |
 | `POST /api/eventos` | Estudio | Crea el evento y devuelve la clave del anfitrión |
+| `GET /api/eventos`, `PATCH /api/eventos/:id` | Estudio | Lista con conteos, sin nombres de invitados; cambia nombre, fecha límite y total |
+| `POST /api/eventos/:id/enlace` | Estudio | Clave nueva para el anfitrión; la anterior deja de servir |
 | `GET, POST, PATCH, DELETE /api/familias` | Anfitrión | Lista, pases y cambios |
 | `POST /api/entrada/buscar` (pendiente) | Entrada | Familia y lugares restantes |
 | `POST /api/entrada/registrar` (pendiente) | Entrada | `{id, codigo_qr, personas}` |

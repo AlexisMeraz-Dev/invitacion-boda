@@ -1,6 +1,6 @@
 # Sistema de entrega
 
-Estado: la base (paso 1 del orden de trabajo) está construida. Lo demás es propuesta.
+Estado: la base y la zona del estudio (pasos 1 y 2 del orden de trabajo) están construidas. Lo demás es propuesta.
 
 ## Regla central
 
@@ -74,7 +74,7 @@ No se pasa de etapa sin lo de la columna derecha.
 
 ## Qué falta para poder cumplirlo
 
-Los puntos 1 a 5 y 10 ya están resueltos; se conservan como referencia de lo que cuidan las herramientas.
+Los puntos 1 a 7 y 10 ya están resueltos; se conservan como referencia de lo que cuidan las herramientas.
 
 | # | Problema | Solución | Estado |
 |---|---|---|---|
@@ -83,8 +83,8 @@ Los puntos 1 a 5 y 10 ya están resueltos; se conservan como referencia de lo qu
 | 3 | La vista previa de WhatsApp se hace a mano | Generarla con los nombres y la foto | Listo |
 | 4 | Un dato vacío, como un padre que no debe aparecer, puede verse como espacio pendiente | Ocultarlo, y no publicar si falta un dato obligatorio | Listo |
 | 5 | Si se olvida apagar `demo`, los invitados ven una familia de ejemplo | Las carpetas de clientes nunca son demo | Listo |
-| 6 | La fecha límite y el total de lugares no se pueden cambiar después de crear el evento | Agregarlo a la zona del estudio | Pendiente |
-| 7 | Si el anfitrión pierde su enlace, no se puede recuperar | Botón del estudio para darle uno nuevo | Pendiente |
+| 6 | La fecha límite y el total de lugares no se pueden cambiar después de crear el evento | Se cambia en `estudio.html` | Listo |
+| 7 | Si el anfitrión pierde su enlace, no se puede recuperar | Se da uno nuevo en `estudio.html` | Listo |
 | 8 | Hay un solo estilo y los colores están en el código | 3 estilos cerrados | Pendiente |
 | 9 | El repositorio es público: los datos de clientes quedarían a la vista | Hacerlo privado antes del primer cliente (Cloudflare Pages lo admite; el enlace de GitHub Pages dejaría de servir en el plan gratis) | Pendiente |
 | 10 | La invitación puede salir en buscadores | Pedir que no se indexe | Listo |
@@ -92,7 +92,7 @@ Los puntos 1 a 5 y 10 ya están resueltos; se conservan como referencia de lo qu
 ## Orden de trabajo
 
 1. **Base (lista):** puntos 1 a 5 y 10. Una boda nueva sin tocar código.
-2. **Estudio:** puntos 6 y 7.
+2. **Estudio (listo):** puntos 6 y 7.
 3. **Estilos:** punto 8.
 4. **Ensayo:** una boda ficticia completa, de los datos a la entrega, midiendo el tiempo.
 

@@ -410,6 +410,7 @@ const respondida = festeja => {
   if (n && festeja) sellar(); else $('lacre').classList.toggle('cae', !!n);
 };
 const mostrar = () => {
+  if (fam.limite) document.querySelector('[data-k="fechaLimite"]').textContent = new Date(fam.limite + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long' }); // la del evento manda
   $('rFam').textContent = fam.nombre;
   if (fam.asistiran !== null) respondida(false);
   else if (fam.abierta) pregunta();

@@ -171,7 +171,7 @@ $('csv').onclick = () => {
 $('fNuevo').onsubmit = async e => {
   e.preventDefault();
   try {
-    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + $('eClave').value, 'Content-Type': 'application/json' }, body: JSON.stringify({ sitio: SITIO, nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
+    const r = await fetch('/api/eventos', { method: 'POST', headers: { Authorization: 'Bearer ' + encodeURIComponent($('eClave').value), 'Content-Type': 'application/json' }, body: JSON.stringify({ sitio: SITIO, nombre: $('eNombre').value, limite: $('eLimite').value, tope: +$('eTope').value }) }), d = await r.json();
     if (!r.ok) return aviso(MSJ[d.error] || MSJ.error);
     $('eLink').value = location.href.split('#')[0] + '#' + d.clave; $('fNuevo').hidden = true; $('creado').hidden = false;
   } catch { aviso(MSJ.error); }
